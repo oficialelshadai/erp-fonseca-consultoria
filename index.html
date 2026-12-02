@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP — Fonseca Consultoria Administrativa</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Cinzel', 'serif']
+          },
+          colors: {
+            obsidian: '#060606',
+            charcoal: '#111111',
+            graphite: '#191919',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#F3D778',
+              dark: '#9A771C'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #060606;
+      color: #f5f5f5;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f6e29c 0%, #d4af37 48%, #9e7919 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-gradient-bg {
+      background: linear-gradient(135deg, #f3d778 0%, #d4af37 55%, #a37d1b 100%);
+    }
+
+    .brand-logo-blend {
+      mix-blend-mode: lighten;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0b0b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2b2b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-gray-100 selection:bg-gold selection:text-obsidian">
+
+  <!-- Container de Notificações (Toast) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== TELA 1: ACESSO RESTRITO (LOGIN) ==================== -->
+  <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(circle_at_top,#1a1405_0%,#060606_65%)]">
+    <div class="w-full max-w-md bg-charcoal/95 border border-gold/30 rounded-2xl p-7 sm:p-8 shadow-2xl fade-in">
+      <!-- Marca / Logotipo -->
+      <div class="flex flex-col items-center text-center mb-7">
+        <div class="w-full max-w-[270px] mb-3 flex items-center justify-center">
+          <svg viewBox="0 0 520 150" class="w-full h-auto brand-logo-blend" role="img" aria-label="Fonseca Consultoria Administrativa">
+            <defs>
+              <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F7E39C" />
+                <stop offset="50%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#8F6B14" />
+              </linearGradient>
+            </defs>
+            <!-- Emblema circular com F -->
+            <circle cx="72" cy="75" r="52" fill="none" stroke="url(#goldMetal)" stroke-width="2.5" opacity="0.85" />
+            <circle cx="72" cy="75" r="45" fill="none" stroke="url(#goldMetal)" stroke-width="1" opacity="0.45" />
+            <path d="M36 96 C26 68, 44 34, 78 27" fill="none" stroke="url(#goldMetal)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M56 45 H94 L89 55 H68 V70 H85 L81 79 H68 V106 H56 Z" fill="url(#goldMetal)" />
+            <!-- Nome da Empresa -->
+            <text x="138" y="76" fill="url(#goldMetal)" font-family="Cinzel, serif" font-size="38" font-weight="700" letter-spacing="2">Fonseca</text>
+            <text x="140" y="102" fill="#E5E7EB" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" letter-spacing="3.2">CONSULTORIA ADMINISTRATIVA</text>
+          </svg>
+        </div>
+        <p class="text-xs uppercase tracking-[0.2em] text-gold/80 font-semibold">
+          Controle Interno • Acesso Restrito
+        </p>
+      </div>
+
+      <!-- Formulário de Login -->
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginUser" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+            Usuário
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gold/70">
+              <i class="fa-solid fa-user text-sm"></i>
+            </span>
+            <input
+              id="loginUser"
+              type="text"
+              required
+              autocomplete="username"
+              placeholder="Digite seu usuário"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="loginPass" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+            Senha
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gold/70">
+              <i class="fa-solid fa-lock text-sm"></i>
+            </span>
+            <input
+              id="loginPass"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Digite sua senha"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-11 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
+            />
+            <button
+              type="button"
+              id="toggleLoginPass"
+              aria-label="Mostrar ou ocultar senha"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gold transition cursor-pointer"
+            >
+              <i class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensagem de erro -->
+        <div id="loginError" class="hidden bg-rose-950/60 border border-rose-700/60 text-rose-200 text-xs rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation text-rose-400"></i>
+          <span id="loginErrorText">Usuário ou senha inválidos.</span>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full gold-gradient-bg hover:brightness-105 text-obsidian font-bold py-3 rounded-xl text-sm shadow-lg shadow-gold/10 transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>Entrar no Sistema</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </form>
+
+      <!-- Atalho discreto para teste -->
+      <div class="mt-5 pt-4 border-t border-neutral-800/80 flex items-center justify-between text-xs text-neutral-500">
+        <span>ERP Interno v1.0</span>
+        <button type="button" id="fillDemoBtn" class="text-gold/80 hover:text-gold underline decoration-dotted cursor-pointer">
+          Preencher acesso rápido
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ESTRUTURA PRINCIPAL DO SISTEMA ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Cabeçalho Superior -->
+    <header class="sticky top-0 z-30 bg-charcoal/95 backdrop-blur border-b border-neutral-800/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <button onclick="navigateTo('hub')" class="flex items-center gap-3 text-left cursor-pointer group">
+          <div class="w-9 h-9 rounded-xl bg-obsidian border border-gold/40 flex items-center justify-center text-gold font-display font-bold text-lg group-hover:border-gold transition">
+            F
+          </div>
+          <div class="leading-tight">
+            <span class="block font-display font-bold text-sm sm:text-base gold-gradient-text tracking-wide">
+              Fonseca Consultoria
+            </span>
+            <span class="block text-[10px] uppercase tracking-[0.18em] text-gray-400">
+              Consultoria Administrativa
+            </span>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-3 sm:gap-5">
+          <span id="currentDateDisplay" class="hidden md:inline-block text-xs text-gray-400"></span>
+          <div class="hidden sm:flex items-center gap-2 bg-obsidian border border-neutral-800 px-3 py-1.5 rounded-xl text-xs text-gray-200">
+            <i class="fa-solid fa-user-shield text-gold"></i>
+            <span>Josivaldo Fonseca</span>
+          </div>
+          <button
+            onclick="logout()"
+            title="Sair do sistema"
+            class="bg-obsidian hover:bg-rose-950/60 text-gray-300 hover:text-rose-300 border border-neutral-800 hover:border-rose-800/60 px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Sair</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== TELA 2: CENTRAL DE SERVIÇOS ==================== -->
+    <main id="hubScreen" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 fade-in">
+      <div class="mb-8">
+        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+          Central de Atendimento
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1">
+          Selecione o serviço que deseja gerenciar
+        </h1>
+        <p class="text-sm text-gray-400 mt-1">
+          Escolha um módulo abaixo para acessar fichas, declarações, status e controle financeiro.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Card Ativo: MEI / DASN-SIMEI -->
+        <button
+          onclick="navigateTo('mei')"
+          class="text-left bg-charcoal hover:bg-graphite border border-gold/40 hover:border-gold rounded-2xl p-6 transition group cursor-pointer shadow-lg hover:shadow-gold/10 flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold text-xl">
+                <i class="fa-solid fa-briefcase"></i>
+              </div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-700/50">
+                Ativo
+              </span>
+            </div>
+            <h2 class="text-lg font-bold text-white group-hover:text-gold transition">
+              MEI / DASN-SIMEI
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-400 mt-1.5 leading-relaxed">
+              Cadastro de clientes MEI, senhas Gov.br, controle anual de Declaração Anual do Simples Nacional, cobranças e observações.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-neutral-800/80 flex items-center justify-between text-xs font-semibold text-gold">
+            <span>Acessar módulo MEI</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Espaço Reservado para Próximo Serviço -->
+        <div class="bg-charcoal/50 border border-dashed border-neutral-800 rounded-2xl p-6 flex flex-col justify-between opacity-75">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-500 text-xl">
+                <i class="fa-solid fa-folder-plus"></i>
+              </div>
+              <span class="text-[11px] font-medium uppercase tracking-wider px-2.5 py-1 rounded-full bg-neutral-900 text-neutral-400 border border-neutral-800">
+                Em breve
+              </span>
+            </div>
+            <h2 class="text-base font-bold text-neutral-300">
+              Próximo Serviço da Consultoria
+            </h2>
+            <p class="text-xs text-neutral-500 mt-1.5 leading-relaxed">
+              Espaço reservado para adicionarmos os demais serviços da sua empresa assim que você quiser incluir.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-neutral-800/60 text-xs text-neutral-500">
+            Solicite a inclusão quando desejar
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TELA 3: MÓDULO MEI / DASN-SIMEI ==================== -->
+    <main id="meiScreen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 fade-in">
+      <!-- Barra Superior do Módulo -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+        <div>
+          <button
+            onclick="navigateTo('hub')"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline mb-2 cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar para Serviços</span>
+          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-xl sm:text-2xl font-bold text-white">
+              MEI / DASN-SIMEI
+            </h1>
+            <span id="activeYearBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/40">
+              Todos os Anos
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-400 mt-0.5">
+            Declaração Anual do Simples Nacional para o Microempreendedor Individual • <span class="text-gold/90">Exercício:</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            onclick="exportCSV()"
+            class="bg-charcoal hover:bg-graphite text-gray-200 border border-neutral-700 hover:border-gold/50 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-2"
+          >
+            <i class="fa-solid fa-file-csv text-gold"></i>
+            <span>Exportar CSV</span>
+          </button>
+          <button
+            onclick="openClientModal()"
+            class="gold-gradient-bg hover:brightness-105 text-obsidian font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-gold/10 transition cursor-pointer flex items-center gap-2"
+          >
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Novo Cliente MEI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Seletor de Ano-Calendário -->
+      <div class="bg-charcoal border border-neutral-800 rounded-2xl p-3.5 mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+            <i class="fa-regular fa-calendar-check text-gold"></i>
+            Filtrar por Ano de Declaração (DASN-SIMEI)
+          </span>
+        </div>
+        <div id="yearTabsContainer" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- 4 Cards de Indicadores (Exibidos apenas dentro do serviço MEI e dinâmicos por ano) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p id="kpiLabelClients" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              Clientes MEI (Geral)
+            </p>
+            <p id="meiStatTotal" class="text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-gold text-lg">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+
+        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p id="kpiLabelDone" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              DASN Entregues (Geral)
+            </p>
+            <p id="meiStatDone" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 text-lg">
+            <i class="fa-solid fa-file-circle-check"></i>
+          </div>
+        </div>
+
+        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p id="kpiLabelPending" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              Declarações Pendentes (Geral)
+            </p>
+            <p id="meiStatPending" class="text-2xl sm:text-3xl font-bold text-amber-400 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 text-lg">
+            <i class="fa-regular fa-clock"></i>
+          </div>
+        </div>
+
+        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p id="kpiLabelRevenue" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              Recebido MEI (Geral)
+            </p>
+            <p id="meiStatPaid" class="text-2xl sm:text-3xl font-bold text-gold mt-1">R$ 0,00</p>
+            <p id="meiStatUnpaid" class="text-[11px] text-gray-400 mt-0.5">A receber: R$ 0,00</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-gold text-lg">
+            <i class="fa-solid fa-coins"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Busca e Filtros de Status / Financeiro -->
+      <div class="bg-charcoal border border-neutral-800 rounded-2xl p-4 mb-5 space-y-3.5">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+            <input
+              id="searchInput"
+              type="text"
+              oninput="renderClients()"
+              placeholder="Buscar por nome, CNPJ, telefone ou observação..."
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
+            />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="financeFilter" class="text-xs text-gray-400 whitespace-nowrap">Financeiro:</label>
+            <select
+              id="financeFilter"
+              onchange="renderClients()"
+              class="bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none cursor-pointer"
+            >
+              <option value="ALL">Todos</option>
+              <option value="Pago">Pago</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Isento">Isento</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filtros rápidos por Status da Declaração -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs text-gray-500 mr-1">Status:</span>
+          <button type="button" data-status-btn="ALL" onclick="setStatusFilter('ALL')" class="status-filter-btn">
+            Todos
+          </button>
+          <button type="button" data-status-btn="Pendente" onclick="setStatusFilter('Pendente')" class="status-filter-btn">
+            Pendente
+          </button>
+          <button type="button" data-status-btn="Em Análise" onclick="setStatusFilter('Em Análise')" class="status-filter-btn">
+            Em Análise
+          </button>
+          <button type="button" data-status-btn="Declarado" onclick="setStatusFilter('Declarado')" class="status-filter-btn">
+            Declarado
+          </button>
+          <button type="button" data-status-btn="Entregue ao Cliente" onclick="setStatusFilter('Entregue ao Cliente')" class="status-filter-btn">
+            Entregue ao Cliente
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabela de Clientes MEI -->
+      <div class="bg-charcoal border border-neutral-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-obsidian/90 border-b border-neutral-800 text-[11px] font-semibold uppercase tracking-wider text-gold/90">
+                <th class="py-3.5 px-4">Nome / CNPJ</th>
+                <th class="py-3.5 px-4">Senha Gov</th>
+                <th class="py-3.5 px-4">Fone</th>
+                <th class="py-3.5 px-4">Ano Ref. (SIMEI)</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4">Valor Cobrado</th>
+                <th class="py-3.5 px-4">Status Financeiro</th>
+                <th class="py-3.5 px-4">Observações</th>
+                <th class="py-3.5 px-4 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTableBody" class="divide-y divide-neutral-800/80 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="emptyState" class="hidden py-14 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-obsidian border border-neutral-800 flex items-center justify-center text-gray-500 mx-auto mb-3 text-lg">
+            <i class="fa-regular fa-folder-open"></i>
+          </div>
+          <p id="emptyStateTitle" class="text-sm font-medium text-gray-300">
+            Nenhum registro encontrado.
+          </p>
+          <p class="text-xs text-gray-500 mt-1">
+            Altere os filtros, selecione outro ano ou clique em "Novo Cliente MEI".
+          </p>
+        </div>
+      </div>
+
+      <!-- Barra de Rodapé Técnico e Integração Nuvem -->
+      <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 bg-charcoal/60 border border-neutral-800/80 rounded-xl px-4 py-3">
+        <div class="flex items-center gap-2">
+          <i id="cloudStatusIcon" class="fa-solid fa-database text-gold"></i>
+          <span id="cloudStatusText">Modo Local ativo • Configure a nuvem para sincronizar entre dispositivos.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <button onclick="exportBackupJSON()" class="text-gray-300 hover:text-gold cursor-pointer" title="Baixar cópia completa em JSON">
+            <i class="fa-solid fa-download mr-1"></i>Backup JSON
+          </button>
+          <button onclick="openFirebaseGuideModal()" class="text-gold hover:underline cursor-pointer">
+            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Conectar Nuvem (Firebase)
+          </button>
+          <button onclick="resetInitialData()" class="text-neutral-500 hover:text-gray-300 cursor-pointer" title="Restaurar os registros originais da planilha">
+            Restaurar dados iniciais
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: CADASTRO / EDIÇÃO DE CLIENTE MEI ==================== -->
+  <div id="clientModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-4 mb-5">
+        <h3 id="modalTitle" class="text-lg font-bold gold-gradient-text">
+          Novo Cliente MEI / DASN-SIMEI
+        </h3>
+        <button onclick="closeClientModal()" class="text-gray-400 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="clientForm" class="space-y-4">
+        <input type="hidden" id="clientId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldNome" class="block text-xs font-semibold text-gray-300 mb-1">
+              Nome do Cliente *
+            </label>
+            <input
+              id="fieldNome"
+              type="text"
+              required
+              placeholder="Ex.: Maria Aparecida Silva"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="fieldCnpj" class="block text-xs font-semibold text-gray-300 mb-1">
+              CNPJ
+            </label>
+            <input
+              id="fieldCnpj"
+              type="text"
+              oninput="maskCNPJ(this)"
+              placeholder="00.000.000/0001-00"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldFone" class="block text-xs font-semibold text-gray-300 mb-1">
+              Telefone / WhatsApp
+            </label>
+            <input
+              id="fieldFone"
+              type="text"
+              placeholder="Ex.: 81 99999-9999"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="fieldSenhaGov" class="block text-xs font-semibold text-gray-300 mb-1">
+              Senha Gov.br
+            </label>
+            <input
+              id="fieldSenhaGov"
+              type="text"
+              placeholder="Senha do portal Gov.br"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Ano de Referência SIMEI -->
+        <div class="bg-obsidian border border-neutral-800 rounded-xl p-3.5">
+          <label for="fieldAnoRef" class="block text-xs font-semibold text-gold mb-2">
+            Ano Ref. (SIMEI) — Seleção rápida ou digitação livre
+          </label>
+          <div id="modalYearPills" class="flex flex-wrap gap-2 mb-2.5"></div>
+          <input
+            id="fieldAnoRef"
+            type="text"
+            placeholder="Ex.: 2025, 2026, 2027 ou 2024 e 2025"
+            class="w-full bg-charcoal border border-neutral-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="fieldStatus" class="block text-xs font-semibold text-gray-300 mb-1">
+              Status da Declaração
+            </label>
+            <select
+              id="fieldStatus"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer"
+            >
+              <option value="Pendente">Pendente</option>
+              <option value="Em Análise">Em Análise</option>
+              <option value="Declarado">Declarado</option>
+              <option value="Entregue ao Cliente">Entregue ao Cliente</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldValor" class="block text-xs font-semibold text-gray-300 mb-1">
+              Valor Cobrado (R$)
+            </label>
+            <input
+              id="fieldValor"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="fieldStatusFinanceiro" class="block text-xs font-semibold text-gray-300 mb-1">
+              Status Financeiro
+            </label>
+            <select
+              id="fieldStatusFinanceiro"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer"
+            >
+              <option value="Pago">Pago</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Isento">Isento</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldObservacoes" class="block text-xs font-semibold text-gray-300 mb-1">
+            Observações / Pendências
+          </label>
+          <textarea
+            id="fieldObservacoes"
+            rows="3"
+            placeholder="Ex.: Retificar na Pessoa Física e declarar no MEI ano 2025..."
+            class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none resize-none"
+          ></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-neutral-800 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onclick="closeClientModal()"
+            class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-obsidian hover:bg-neutral-800 text-gray-300 border border-neutral-700 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="gold-gradient-bg text-obsidian font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer"
+          >
+            Salvar Ficha
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LANÇAR CLIENTE EM OUTRO ANO ==================== -->
+  <div id="cloneYearModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-md p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3.5 mb-4">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-copy text-gold"></i>
+          <span>Lançar em Outro Exercício</span>
+        </h3>
+        <button onclick="closeCloneYearModal()" class="text-gray-400 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-gray-400 mb-4">
+        Duplicar dados cadastrais (nome, CNPJ, telefone e senha Gov.br) de <strong id="cloneClientName" class="text-gold"></strong> para um novo ano de declaração:
+      </p>
+
+      <form id="cloneYearForm" class="space-y-4">
+        <input type="hidden" id="cloneSourceClientId" />
+
+        <div>
+          <label for="cloneTargetYear" class="block text-xs font-semibold text-gray-300 mb-1">
+            Ano de Referência
+          </label>
+          <select
+            id="cloneTargetYear"
+            class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none cursor-pointer"
+          ></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cloneTargetValor" class="block text-xs font-semibold text-gray-300 mb-1">
+              Valor Cobrado (R$)
+            </label>
+            <input
+              id="cloneTargetValor"
+              type="number"
+              step="0.01"
+              min="0"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2 text-sm text-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="cloneTargetFinance" class="block text-xs font-semibold text-gray-300 mb-1">
+              Financeiro
+            </label>
+            <select
+              id="cloneTargetFinance"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2 text-sm text-white focus:outline-none cursor-pointer"
+            >
+              <option value="Pendente">Pendente</option>
+              <option value="Pago">Pago</option>
+              <option value="Isento">Isento</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeCloneYearModal()"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian text-gray-300 border border-neutral-700 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="gold-gradient-bg text-obsidian font-bold px-4 py-2 rounded-xl text-xs cursor-pointer"
+          >
+            Criar Lançamento
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADICIONAR NOVO ANO-CALENDÁRIO ==================== -->
+  <div id="newYearModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-sm p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3 mb-4">
+        <h3 class="text-base font-bold text-white">Adicionar Ano de Exercício</h3>
+        <button onclick="closeNewYearModal()" class="text-gray-400 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="newYearForm" class="space-y-4">
+        <div>
+          <label for="newYearInput" class="block text-xs font-semibold text-gray-300 mb-1">
+            Ano (4 dígitos)
+          </label>
+          <input
+            id="newYearInput"
+            type="number"
+            min="2015"
+            max="2099"
+            required
+            class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+          />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeNewYearModal()"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian text-gray-300 border border-neutral-700 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="gold-gradient-bg text-obsidian font-bold px-4 py-2 rounded-xl text-xs cursor-pointer"
+          >
+            Adicionar Ano
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAR EXCLUSÃO ==================== -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-charcoal border border-rose-800/60 rounded-2xl w-full max-w-sm p-6 shadow-2xl fade-in">
+      <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+        <span>Excluir Registro?</span>
+      </h3>
+      <p class="text-xs text-gray-400 mt-2 leading-relaxed">
+        Você está prestes a remover <strong id="deleteClientName" class="text-white"></strong> (<span id="deleteClientYear"></span>). Essa ação não pode ser desfeita.
+      </p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button
+          type="button"
+          onclick="closeDeleteModal()"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian text-gray-300 border border-neutral-700 cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          id="confirmDeleteBtn"
+          class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer"
+        >
+          Excluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GUIA DE PUBLICAÇÃO GITHUB + FIREBASE ==================== -->
+  <div id="firebaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-4 mb-4">
+        <h3 class="text-lg font-bold gold-gradient-text flex items-center gap-2">
+          <i class="fa-solid fa-cloud"></i>
+          Conexão na Nuvem (Firebase) + GitHub Pages
+        </h3>
+        <button onclick="closeFirebaseGuideModal()" class="text-gray-400 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="space-y-4 text-xs sm:text-sm text-gray-300 leading-relaxed">
+        <p>
+          O sistema já possui o motor completo de sincronização na nuvem e espelhamento automático. Veja como ativar em poucos minutos:
+        </p>
+        <div class="bg-obsidian border border-neutral-800 rounded-xl p-4 space-y-2">
+          <p class="text-gold font-semibold">1. Hospedagem no GitHub Pages (Gratuito)</p>
+          <p class="text-gray-400 text-xs">Suba este arquivo como <code class="text-gray-200">index.html</code> no seu repositório do GitHub e ative o <strong>GitHub Pages</strong> em <em>Settings &gt; Pages</em>.</p>
+        </div>
+        <div class="bg-obsidian border border-neutral-800 rounded-xl p-4 space-y-2">
+          <p class="text-gold font-semibold">2. Ativar Banco em Nuvem (Firebase Gratuito)</p>
+          <p class="text-gray-400 text-xs">
+            Crie um projeto no <strong>Firebase Console</strong>, ative <strong>Authentication (Anonymous)</strong> e <strong>Firestore Database</strong>, e cole seu objeto <code class="text-gray-200">firebaseConfig</code> no bloco <code class="text-gray-200">MANUAL_FIREBASE_CONFIG</code> dentro do código (ou me envie aqui para eu já deixar embutido).
+          </p>
+        </div>
+        <div id="cloudDiagnosticBox" class="bg-black/70 border border-neutral-800 rounded-xl p-3.5 text-xs text-gray-400 font-mono">
+          Status atual: Aguardando configuração do firebaseConfig.
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button onclick="closeFirebaseGuideModal()" class="gold-gradient-bg text-obsidian font-bold px-5 py-2 rounded-xl text-xs cursor-pointer">
+          Entendi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT DO SISTEMA + MOTOR DE NUVEM ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CONFIGURAÇÃO DA NUVEM (FIREBASE) ====================
+    const envAppId = typeof __app_id !== 'undefined' ? __app_id : 'fonseca-consultoria-erp';
+    let envFirebaseConfig = null;
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      try {
+        envFirebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+      } catch (err) {
+        envFirebaseConfig = null;
+      }
+    }
+
+    // Se você criar um projeto no Firebase e quiser embutir direto aqui, preencha os campos abaixo:
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const activeFirebaseConfig =
+      (envFirebaseConfig && envFirebaseConfig.apiKey)
+        ? envFirebaseConfig
+        : (MANUAL_FIREBASE_CONFIG.apiKey ? MANUAL_FIREBASE_CONFIG : null);
+
+    const CLOUD_STATE = {
+      enabled: false,
+      connected: false,
+      db: null,
+      auth: null,
+      user: null,
+      appId: envAppId
+    };
+
+    function getMeiCloudDocRef() {
+      if (!CLOUD_STATE.db || !CLOUD_STATE.user) return null;
+      return doc(
+        CLOUD_STATE.db,
+        'artifacts',
+        CLOUD_STATE.appId,
+        'users',
+        CLOUD_STATE.user.uid,
+        'mei_workspace',
+        'state'
+      );
+    }
+
+    function updateCloudStatusUI(mode, detailMsg) {
+      const icon = document.getElementById('cloudStatusIcon');
+      const text = document.getElementById('cloudStatusText');
+      const diag = document.getElementById('cloudDiagnosticBox');
+
+      if (mode === 'connected') {
+        if (icon) icon.className = 'fa-solid fa-cloud-check text-emerald-400';
+        if (text) text.textContent = 'Nuvem conectada • Sincronização automática ativa entre dispositivos.';
+        if (diag) diag.textContent = `Conectado ao projeto: ${activeFirebaseConfig.projectId} | UID: ${CLOUD_STATE.user?.uid || 'ativo'}`;
+      } else if (mode === 'error') {
+        if (icon) icon.className = 'fa-solid fa-triangle-exclamation text-amber-400';
+        if (text) text.textContent = 'Modo Local ativo • Falha na nuvem (dados seguros no navegador).';
+        if (diag) diag.textContent = `Aviso de conexão: ${detailMsg || 'Verifique as chaves e regras do Firestore.'}`;
+      } else {
+        if (icon) icon.className = 'fa-solid fa-database text-gold';
+        if (text) text.textContent = 'Modo Local ativo • Pronto para sincronizar na nuvem ao informar as chaves.';
+        if (diag) diag.textContent = 'Status atual: Nenhuma apiKey configurada. O sistema opera localmente sem erros.';
+      }
+    }
+
+    async function syncWorkspaceToCloud(clientsList, yearsList) {
+      if (!CLOUD_STATE.enabled || !CLOUD_STATE.connected) return;
+      const docRef = getMeiCloudDocRef();
+      if (!docRef) return;
+
+      try {
+        await setDoc(docRef, {
+          clients: clientsList,
+          availableYears: yearsList,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error('Erro ao salvar na nuvem:', err);
+        updateCloudStatusUI('error', err.message);
+      }
+    }
+
+    async function initCloudConnection(onRemoteUpdate) {
+      if (!activeFirebaseConfig || !activeFirebaseConfig.apiKey) {
+        updateCloudStatusUI('local');
+        return;
+      }
+
+      CLOUD_STATE.enabled = true;
+      try {
+        const app = initializeApp(activeFirebaseConfig);
+        CLOUD_STATE.auth = getAuth(app);
+        CLOUD_STATE.db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(CLOUD_STATE.auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(CLOUD_STATE.auth);
+        }
+
+        CLOUD_STATE.user = CLOUD_STATE.auth.currentUser;
+        CLOUD_STATE.connected = true;
+        updateCloudStatusUI('connected');
+
+        const docRef = getMeiCloudDocRef();
+        if (docRef) {
+          onSnapshot(
+            docRef,
+            (snap) => {
+              if (snap.exists()) {
+                const data = snap.data();
+                if (typeof onRemoteUpdate === 'function') {
+                  onRemoteUpdate(data);
+                }
+              }
+            },
+            (err) => {
+              console.error('Erro no listener da nuvem:', err);
+              updateCloudStatusUI('error', err.message);
+            }
+          );
+        }
+      } catch (err) {
+        console.error('Falha ao inicializar nuvem:', err);
+        CLOUD_STATE.connected = false;
+        updateCloudStatusUI('error', err.message);
+      }
+    }
+
+    // ==================== DADOS E ESTADO DO ERP ====================
+    const VALID_USER = 'Josivaldo Fonseca';
+    const VALID_PASS = 'Fonseca2027';
+    const STORAGE_KEY = 'fonseca_erp_mei_clients_v2';
+    const YEARS_STORAGE_KEY = 'fonseca_erp_mei_years_v2';
+    const SESSION_KEY = 'fonseca_erp_session_active';
+
+    const DEFAULT_YEARS = ['2024', '2025', '2026', '2027'];
+
+    const INITIAL_CLIENTS = [
+      {
+        id: 'cli-1-2024',
+        nome: 'Gilvania Maria da Silva',
+        cnpj: '20.192.733/0001-82',
+        senhaGov: '',
+        fone: '81 9122-8480',
+        anoRef: '2024',
+        status: 'Entregue ao Cliente',
+        valor: 140,
+        statusFinanceiro: 'Pago',
+        observacoes: 'Referente ao pacote 2024 e 2025 (R$ 280,00 total)'
+      },
+      {
+        id: 'cli-1-2025',
+        nome: 'Gilvania Maria da Silva',
+        cnpj: '20.192.733/0001-82',
+        senhaGov: '',
+        fone: '81 9122-8480',
+        anoRef: '2025',
+        status: 'Entregue ao Cliente',
+        valor: 140,
+        statusFinanceiro: 'Pago',
+        observacoes: 'Referente ao pacote 2024 e 2025 (R$ 280,00 total)'
+      },
+      {
+        id: 'cli-2-2025',
+        nome: 'Iracema',
+        cnpj: '',
+        senhaGov: '',
+        fone: '81 7316-8400',
+        anoRef: '2025',
+        status: 'Pendente',
+        valor: 100,
+        statusFinanceiro: 'Pago',
+        observacoes: 'Retificar na Pessoa Fisica e Declarar no mei ano 2025'
+      },
+      {
+        id: 'cli-3-base',
+        nome: 'Nilson Ribeiro (Pirulito)',
+        cnpj: '54.305.699/0001-27',
+        senhaGov: '',
+        fone: '81 9380-2787',
+        anoRef: '-',
+        status: 'Pendente',
+        valor: 0,
+        statusFinanceiro: 'Pendente',
+        observacoes: ''
+      },
+      {
+        id: 'cli-4-base',
+        nome: 'Edmilson Antonio fragoso',
+        cnpj: '70.285.729/0001-37',
+        senhaGov: '',
+        fone: '81 99496-1927',
+        anoRef: '-',
+        status: 'Pendente',
+        valor: 0,
+        statusFinanceiro: 'Pendente',
+        observacoes: ''
+      }
+    ];
+
+    let clients = [];
+    let availableYears = [...DEFAULT_YEARS];
+    let selectedYearFilter = 'ALL';
+    let currentStatusFilter = 'ALL';
+    let revealedPasswords = {};
+    let clientToDeleteId = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadYearsFromStorage();
+      loadClientsFromStorage();
+      updateCurrentDate();
+      checkSession();
+      setupLoginListeners();
+      renderYearTabs();
+      updateFilterButtonsUI();
+
+      initCloudConnection((remoteData) => {
+        if (Array.isArray(remoteData.availableYears) && remoteData.availableYears.length > 0) {
+          availableYears = remoteData.availableYears;
+          localStorage.setItem(YEARS_STORAGE_KEY, JSON.stringify(availableYears));
+        }
+        if (Array.isArray(remoteData.clients)) {
+          clients = remoteData.clients;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+        }
+        renderYearTabs();
+        renderClients();
+      });
+    });
+
+    function updateCurrentDate() {
+      const now = new Date();
+      const formatted = now.toLocaleDateString('pt-BR', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      const el = document.getElementById('currentDateDisplay');
+      if (el) el.textContent = formatted;
+    }
+
+    function loadYearsFromStorage() {
+      const savedYears = localStorage.getItem(YEARS_STORAGE_KEY);
+      if (savedYears) {
+        try {
+          const parsed = JSON.parse(savedYears);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            availableYears = parsed;
+          }
+        } catch (e) {
+          availableYears = [...DEFAULT_YEARS];
+        }
+      }
+    }
+
+    function saveYearsToStorage() {
+      availableYears.sort((a, b) => Number(a) - Number(b));
+      localStorage.setItem(YEARS_STORAGE_KEY, JSON.stringify(availableYears));
+      syncWorkspaceToCloud(clients, availableYears);
+    }
+
+    function loadClientsFromStorage() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          clients = JSON.parse(saved);
+        } catch (e) {
+          clients = JSON.parse(JSON.stringify(INITIAL_CLIENTS));
+          saveClientsToStorage();
+        }
+      } else {
+        clients = JSON.parse(JSON.stringify(INITIAL_CLIENTS));
+        saveClientsToStorage();
+      }
+    }
+
+    function saveClientsToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+      updateMeiStats();
+      syncWorkspaceToCloud(clients, availableYears);
+    }
+
+    function resetInitialData() {
+      availableYears = [...DEFAULT_YEARS];
+      clients = JSON.parse(JSON.stringify(INITIAL_CLIENTS));
+      localStorage.setItem(YEARS_STORAGE_KEY, JSON.stringify(availableYears));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+      syncWorkspaceToCloud(clients, availableYears);
+      selectedYearFilter = 'ALL';
+      renderYearTabs();
+      renderClients();
+      showToast('Dados originais da planilha restaurados.', 'info');
+    }
+
+    // ==================== AUTENTICAÇÃO E SESSÃO ====================
+    function setupLoginListeners() {
+      const loginForm = document.getElementById('loginForm');
+      const toggleBtn = document.getElementById('toggleLoginPass');
+      const passInput = document.getElementById('loginPass');
+      const fillDemoBtn = document.getElementById('fillDemoBtn');
+
+      if (toggleBtn && passInput) {
+        toggleBtn.addEventListener('click', () => {
+          const isPass = passInput.type === 'password';
+          passInput.type = isPass ? 'text' : 'password';
+          toggleBtn.innerHTML = isPass
+            ? '<i class="fa-solid fa-eye-slash text-sm"></i>'
+            : '<i class="fa-solid fa-eye text-sm"></i>';
+        });
+      }
+
+      if (fillDemoBtn) {
+        fillDemoBtn.addEventListener('click', () => {
+          const userEl = document.getElementById('loginUser');
+          const passEl = document.getElementById('loginPass');
+          const errEl = document.getElementById('loginError');
+          if (userEl) userEl.value = VALID_USER;
+          if (passEl) passEl.value = VALID_PASS;
+          if (errEl) errEl.classList.add('hidden');
+        });
+      }
+
+      if (loginForm) {
+        loginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const userEl = document.getElementById('loginUser');
+          const passEl = document.getElementById('loginPass');
+          const user = userEl ? userEl.value.trim() : '';
+          const pass = passEl ? passEl.value : '';
+          const errorBox = document.getElementById('loginError');
+          const errorText = document.getElementById('loginErrorText');
+
+          if (user === VALID_USER && pass === VALID_PASS) {
+            sessionStorage.setItem(SESSION_KEY, 'true');
+            if (errorBox) errorBox.classList.add('hidden');
+            enterApp();
+            showToast('Bem-vindo, Josivaldo Fonseca!', 'success');
+          } else {
+            if (errorBox) errorBox.classList.remove('hidden');
+            if (errorText) {
+              errorText.textContent =
+                'Usuário ou senha incorretos. Verifique os dados de acesso.';
+            }
+          }
+        });
+      }
+    }
+
+    function checkSession() {
+      if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+        enterApp();
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      navigateTo('hub');
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPass').value = '';
+      showToast('Sessão encerrada com segurança.', 'info');
+    }
+
+    // ==================== NAVEGAÇÃO ENTRE TELAS ====================
+    function navigateTo(screen) {
+      const hub = document.getElementById('hubScreen');
+      const mei = document.getElementById('meiScreen');
+
+      if (screen === 'hub') {
+        mei.classList.add('hidden');
+        hub.classList.remove('hidden');
+      } else if (screen === 'mei') {
+        hub.classList.add('hidden');
+        mei.classList.remove('hidden');
+        renderYearTabs();
+        renderClients();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== SELETOR DE ANO-CALENDÁRIO ====================
+    function renderYearTabs() {
+      const container = document.getElementById('yearTabsContainer');
+      if (!container) return;
+
+      const allCount = clients.length;
+      let html = `
+        <button
+          onclick="selectYearFilter('ALL')"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+            selectedYearFilter === 'ALL'
+              ? 'gold-gradient-bg text-obsidian shadow-md'
+              : 'bg-obsidian text-gray-300 border border-neutral-800 hover:border-gold/50'
+          }"
+        >
+          <span>Todos os Anos</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
+            selectedYearFilter === 'ALL' ? 'bg-black/20 text-obsidian font-bold' : 'bg-neutral-900 text-gray-400'
+          }">${allCount}</span>
+        </button>
+      `;
+
+      availableYears.forEach((yr) => {
+        const countForYear = clients.filter((c) => matchesYear(c, yr)).length;
+        const isSelected = selectedYearFilter === yr;
+
+        html += `
+          <button
+            onclick="selectYearFilter('${yr}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+              isSelected
+                ? 'gold-gradient-bg text-obsidian shadow-md'
+                : 'bg-obsidian text-gray-300 border border-neutral-800 hover:border-gold/50'
+            }"
+          >
+            <span>${yr}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
+              isSelected ? 'bg-black/20 text-obsidian font-bold' : 'bg-neutral-900 text-gray-400'
+            }">${countForYear}</span>
+          </button>
+        `;
+      });
+
+      html += `
+        <button
+          onclick="openNewYearModal()"
+          title="Adicionar outro ano (ex: 2028)"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-obsidian hover:bg-gold/15 text-gold border border-dashed border-gold/40 transition cursor-pointer flex items-center gap-1"
+        >
+          <i class="fa-solid fa-plus text-[10px]"></i>
+          <span>Ano</span>
+        </button>
+      `;
+
+      container.innerHTML = html;
+
+      const badge = document.getElementById('activeYearBadge');
+      if (badge) {
+        badge.textContent =
+          selectedYearFilter === 'ALL'
+            ? 'Todos os Anos'
+            : `Exercício ${selectedYearFilter}`;
+      }
+    }
+
+    function selectYearFilter(year) {
+      selectedYearFilter = year;
+      renderYearTabs();
+      renderClients();
+    }
+
+    function matchesYear(client, year) {
+      if (year === 'ALL') return true;
+      return String(client.anoRef || '').includes(String(year));
+    }
+
+    function openNewYearModal() {
+      const modal = document.getElementById('newYearModal');
+      const maxYear = Math.max(...availableYears.map(Number), 2027);
+      document.getElementById('newYearInput').value = maxYear + 1;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNewYearModal() {
+      const modal = document.getElementById('newYearModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('newYearForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = String(document.getElementById('newYearInput').value).trim();
+      if (!val || val.length !== 4) return;
+
+      if (!availableYears.includes(val)) {
+        availableYears.push(val);
+        saveYearsToStorage();
+      }
+      selectedYearFilter = val;
+      renderYearTabs();
+      renderClients();
+      closeNewYearModal();
+      showToast(`Ano ${val} adicionado e selecionado!`, 'success');
+    });
+
+    // ==================== CÁLCULO DE INDICADORES (DINÂMICO POR ANO) ====================
+    function setTextIfExists(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function updateMeiStats() {
+      const yearScopedClients = clients.filter((c) => matchesYear(c, selectedYearFilter));
+
+      const total = yearScopedClients.length;
+      const done = yearScopedClients.filter(
+        (c) => c.status === 'Entregue ao Cliente' || c.status === 'Declarado'
+      ).length;
+      const pending = total - done;
+
+      const paidAmount = yearScopedClients
+        .filter((c) => c.statusFinanceiro === 'Pago')
+        .reduce((sum, c) => sum + (Number(c.valor) || 0), 0);
+
+      const unpaidAmount = yearScopedClients
+        .filter((c) => c.statusFinanceiro === 'Pendente')
+        .reduce((sum, c) => sum + (Number(c.valor) || 0), 0);
+
+      const suffix = selectedYearFilter === 'ALL' ? '(Geral)' : `(${selectedYearFilter})`;
+
+      setTextIfExists('kpiLabelClients', `Clientes MEI ${suffix}`);
+      setTextIfExists('kpiLabelDone', `DASN Entregues ${suffix}`);
+      setTextIfExists('kpiLabelPending', `Declarações Pendentes ${suffix}`);
+      setTextIfExists('kpiLabelRevenue', `Recebido MEI ${suffix}`);
+
+      setTextIfExists('meiStatTotal', total);
+      setTextIfExists('meiStatDone', done);
+      setTextIfExists('meiStatPending', pending);
+      setTextIfExists('meiStatPaid', formatCurrency(paidAmount));
+      setTextIfExists('meiStatUnpaid', `A receber: ${formatCurrency(unpaidAmount)}`);
+    }
+
+    // ==================== FILTROS E RENDERIZAÇÃO DA TABELA ====================
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      updateFilterButtonsUI();
+      renderClients();
+    }
+
+    function updateFilterButtonsUI() {
+      document.querySelectorAll('.status-filter-btn').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-status-btn') === currentStatusFilter;
+        if (isMatch) {
+          btn.className =
+            'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-gold text-obsidian shadow';
+        } else {
+          btn.className =
+            'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-obsidian text-gray-400 border border-neutral-800 hover:border-gold/40 hover:text-gray-200';
+        }
+      });
+    }
+
+    function renderClients() {
+      updateMeiStats();
+
+      const tbody = document.getElementById('clientsTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const searchTerm = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const financeFilter = document.getElementById('financeFilter').value;
+
+      const filtered = clients.filter((c) => {
+        const matchesYr = matchesYear(c, selectedYearFilter);
+
+        const matchesSearch =
+          c.nome.toLowerCase().includes(searchTerm) ||
+          (c.cnpj && c.cnpj.toLowerCase().includes(searchTerm)) ||
+          (c.fone && c.fone.toLowerCase().includes(searchTerm)) ||
+          (c.observacoes && c.observacoes.toLowerCase().includes(searchTerm));
+
+        const matchesStatus =
+          currentStatusFilter === 'ALL' || c.status === currentStatusFilter;
+
+        const matchesFinance =
+          financeFilter === 'ALL' || c.statusFinanceiro === financeFilter;
+
+        return matchesYr && matchesSearch && matchesStatus && matchesFinance;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        document.getElementById('emptyStateTitle').textContent =
+          selectedYearFilter === 'ALL'
+            ? 'Nenhum cliente encontrado com esse filtro.'
+            : `Nenhuma declaração cadastrada para o ano ${selectedYearFilter}.`;
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered
+        .map((c) => {
+          const isRevealed = !!revealedPasswords[c.id];
+          const cleanPhone = (c.fone || '').replace(/\D/g, '');
+          const waNumber = cleanPhone.length >= 10 ? `55${cleanPhone}` : '';
+          const waMessage = encodeURIComponent(
+            `Olá ${c.nome}, aqui é da Fonseca Consultoria Administrativa! Estamos entrando em contato sobre a sua Declaração Anual do MEI (DASN-SIMEI${c.anoRef && c.anoRef !== '-' ? ' - Ano ' + c.anoRef : ''}).`
+          );
+
+          const statusStyle = getDeclarationBadgeStyle(c.status);
+          const financeStyle = getFinanceBadgeStyle(c.statusFinanceiro);
+
+          return `
+            <tr class="hover:bg-graphite/60 transition group">
+              <td class="py-4 px-4 align-top">
+                <div class="font-semibold text-white text-sm">${escapeHTML(c.nome)}</div>
+                <div class="text-xs text-gray-400 font-mono mt-0.5">
+                  ${c.cnpj ? escapeHTML(c.cnpj) : '<span class="text-neutral-600 italic">CNPJ não informado</span>'}
+                </div>
+              </td>
+
+              <td class="py-4 px-4 align-top whitespace-nowrap">
+                ${
+                  c.senhaGov
+                    ? `<div class="inline-flex items-center gap-1.5 bg-obsidian border border-neutral-800 rounded-lg px-2.5 py-1 text-xs">
+                        <span class="font-mono text-gray-200">${isRevealed ? escapeHTML(c.senhaGov) : '••••••••'}</span>
+                        <button onclick="toggleRowPassword('${c.id}')" title="Mostrar/Ocultar" class="text-gray-400 hover:text-gold ml-1 cursor-pointer">
+                          <i class="fa-solid ${isRevealed ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                        </button>
+                        <button onclick="copyText('${escapeAttr(c.senhaGov)}', 'Senha Gov.br copiada!')" title="Copiar senha" class="text-gray-400 hover:text-gold ml-1 cursor-pointer">
+                          <i class="fa-regular fa-copy"></i>
+                        </button>
+                      </div>`
+                    : `<button onclick="openClientModal('${c.id}')" class="text-xs text-neutral-500 hover:text-gold underline decoration-dotted cursor-pointer">
+                        + Cadastrar senha
+                      </button>`
+                }
+              </td>
+
+              <td class="py-4 px-4 align-top whitespace-nowrap">
+                ${
+                  c.fone
+                    ? `<div class="flex items-center gap-2">
+                        <span class="text-xs text-gray-300">${escapeHTML(c.fone)}</span>
+                        ${
+                          waNumber
+                            ? `<a href="https://wa.me/${waNumber}?text=${waMessage}" target="_blank" rel="noopener noreferrer" title="Chamar no WhatsApp" class="w-7 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-white flex items-center justify-center transition">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                              </a>`
+                            : ''
+                        }
+                      </div>`
+                    : '<span class="text-xs text-neutral-600">-</span>'
+                }
+              </td>
+
+              <td class="py-4 px-4 align-top whitespace-nowrap">
+                <span class="inline-block bg-obsidian border border-neutral-800 text-gold-light text-xs font-semibold px-2.5 py-1 rounded-lg">
+                  ${c.anoRef && c.anoRef !== '-' ? escapeHTML(c.anoRef) : 'A definir'}
+                </span>
+              </td>
+
+              <td class="py-4 px-4 align-top whitespace-nowrap">
+                <select
+                  onchange="quickUpdateStatus('${c.id}', this.value)"
+                  aria-label="Alterar status da declaração"
+                  class="text-xs font-semibold rounded-lg px-2.5 py-1.5 border cursor-pointer focus:outline-none transition ${statusStyle}"
+                >
+                  <option value="Pendente" class="bg-charcoal text-amber-300" ${c.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                  <option value="Em Análise" class="bg-charcoal text-sky-300" ${c.status === 'Em Análise' ? 'selected' : ''}>Em Análise</option>
+                  <option value="Declarado" class="bg-charcoal text-teal-300" ${c.status === 'Declarado' ? 'selected' : ''}>Declarado</option>
+                  <option value="Entregue ao Cliente" class="bg-charcoal text-emerald-300" ${c.status === 'Entregue ao Cliente' ? 'selected' : ''}>Entregue ao Cliente</option>
+                </select>
+              </td>
+
+              <td class="py-4 px-4 align-top whitespace-nowrap font-semibold text-sm text-gray-200">
+                ${Number(c.valor) > 0 ? formatCurrency(Number(c.valor)) : '<span class="text-neutral-500 font-normal">R$ 0,00</span>'}
+              </td>
+
+              <td class="py-4 px-4 align-top whitespace-nowrap">
+                <select
+                  onchange="quickUpdateFinance('${c.id}', this.value)"
+                  aria-label="Alterar status financeiro"
+                  class="text-xs font-semibold rounded-lg px-2.5 py-1.5 border cursor-pointer focus:outline-none transition ${financeStyle}"
+                >
+                  <option value="Pago" class="bg-charcoal text-emerald-300" ${c.statusFinanceiro === 'Pago' ? 'selected' : ''}>Pago</option>
+                  <option value="Pendente" class="bg-charcoal text-rose-300" ${c.statusFinanceiro === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                  <option value="Isento" class="bg-charcoal text-gray-300" ${c.statusFinanceiro === 'Isento' ? 'selected' : ''}>Isento</option>
+                </select>
+              </td>
+
+              <td class="py-4 px-4 align-top max-w-[220px]">
+                ${
+                  c.observacoes
+                    ? `<p class="text-xs text-amber-200/90 bg-amber-950/30 border border-amber-800/40 rounded-lg p-2 leading-snug">${escapeHTML(c.observacoes)}</p>`
+                    : '<span class="text-xs text-neutral-600">—</span>'
+                }
+              </td>
+
+              <td class="py-4 px-4 align-top whitespace-nowrap text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    onclick="openCloneYearModal('${c.id}')"
+                    title="Lançar este cliente em outro ano (ex: 2026 ou 2027)"
+                    class="p-2 rounded-lg bg-obsidian hover:bg-gold/20 text-gold/80 hover:text-gold border border-neutral-800 transition cursor-pointer"
+                  >
+                    <i class="fa-solid fa-copy text-xs"></i>
+                  </button>
+                  <button
+                    onclick="openClientModal('${c.id}')"
+                    title="Editar ficha completa"
+                    class="p-2 rounded-lg bg-obsidian hover:bg-gold/20 text-gray-300 hover:text-gold border border-neutral-800 transition cursor-pointer"
+                  >
+                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                  </button>
+                  <button
+                    onclick="openDeleteModal('${c.id}')"
+                    title="Excluir registro"
+                    class="p-2 rounded-lg bg-obsidian hover:bg-red-950/70 text-gray-400 hover:text-red-400 border border-neutral-800 transition cursor-pointer"
+                  >
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function getDeclarationBadgeStyle(status) {
+      switch (status) {
+        case 'Entregue ao Cliente':
+          return 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
+        case 'Declarado':
+          return 'bg-teal-950/80 text-teal-300 border-teal-700/60';
+        case 'Em Análise':
+          return 'bg-sky-950/80 text-sky-300 border-sky-700/60';
+        default:
+          return 'bg-amber-950/80 text-amber-300 border-amber-700/60';
+      }
+    }
+
+    function getFinanceBadgeStyle(status) {
+      switch (status) {
+        case 'Pago':
+          return 'bg-emerald-950/70 text-emerald-300 border-emerald-700/50';
+        case 'Isento':
+          return 'bg-neutral-800 text-gray-300 border-neutral-700';
+        default:
+          return 'bg-rose-950/70 text-rose-300 border-rose-700/50';
+      }
+    }
+
+    // ==================== AÇÕES RÁPIDAS NA TABELA ====================
+    function toggleRowPassword(id) {
+      revealedPasswords[id] = !revealedPasswords[id];
+      renderClients();
+    }
+
+    function quickUpdateStatus(id, newStatus) {
+      const idx = clients.findIndex((c) => c.id === id);
+      if (idx !== -1) {
+        clients[idx].status = newStatus;
+        saveClientsToStorage();
+        renderYearTabs();
+        renderClients();
+        showToast(`Status atualizado para "${newStatus}".`, 'success');
+      }
+    }
+
+    function quickUpdateFinance(id, newFinance) {
+      const idx = clients.findIndex((c) => c.id === id);
+      if (idx !== -1) {
+        clients[idx].statusFinanceiro = newFinance;
+        saveClientsToStorage();
+        renderClients();
+        showToast(`Financeiro alterado para "${newFinance}".`, 'success');
+      }
+    }
+
+    // ==================== CLONAR CLIENTE PARA NOVO ANO FISCAL ====================
+    function openCloneYearModal(sourceId) {
+      const source = clients.find((c) => c.id === sourceId);
+      if (!source) return;
+
+      document.getElementById('cloneSourceClientId').value = source.id;
+      document.getElementById('cloneClientName').textContent = source.nome;
+      document.getElementById('cloneTargetValor').value = source.valor || '';
+      document.getElementById('cloneTargetFinance').value = 'Pendente';
+
+      const select = document.getElementById('cloneTargetYear');
+      const suggestedYear =
+        selectedYearFilter !== 'ALL' && source.anoRef !== selectedYearFilter
+          ? selectedYearFilter
+          : availableYears.find((y) => y !== source.anoRef && Number(y) >= 2026) || availableYears[availableYears.length - 1];
+
+      select.innerHTML = availableYears
+        .map(
+          (yr) =>
+            `<option value="${yr}" ${yr === suggestedYear ? 'selected' : ''}>${yr}</option>`
+        )
+        .join('');
+
+      const modal = document.getElementById('cloneYearModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloneYearModal() {
+      const modal = document.getElementById('cloneYearModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('cloneYearForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sourceId = document.getElementById('cloneSourceClientId').value;
+      const targetYear = document.getElementById('cloneTargetYear').value;
+      const targetValor = parseFloat(document.getElementById('cloneTargetValor').value) || 0;
+      const targetFinance = document.getElementById('cloneTargetFinance').value;
+
+      const source = clients.find((c) => c.id === sourceId);
+      if (!source) return;
+
+      const clonedEntry = {
+        id: `cli-${Date.now()}`,
+        nome: source.nome,
+        cnpj: source.cnpj,
+        senhaGov: source.senhaGov,
+        fone: source.fone,
+        anoRef: targetYear,
+        status: 'Pendente',
+        valor: targetValor,
+        statusFinanceiro: targetFinance,
+        observacoes: ''
+      };
+
+      clients.unshift(clonedEntry);
+      saveClientsToStorage();
+      selectedYearFilter = targetYear;
+      renderYearTabs();
+      renderClients();
+      closeCloneYearModal();
+      showToast(`${source.nome} lançado no exercício ${targetYear}!`, 'success');
+    });
+
+    // ==================== MODAL DE CADASTRO / EDIÇÃO ====================
+    function renderModalYearPills(currentVal) {
+      const container = document.getElementById('modalYearPills');
+      if (!container) return;
+
+      container.innerHTML = availableYears
+        .map((yr) => {
+          const isMatch = String(currentVal || '').includes(yr);
+          return `
+            <button
+              type="button"
+              onclick="selectModalYear('${yr}')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                isMatch
+                  ? 'bg-gold text-obsidian border-gold'
+                  : 'bg-charcoal text-gray-300 border-neutral-700 hover:border-gold'
+              }"
+            >
+              ${yr}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectModalYear(yr) {
+      document.getElementById('fieldAnoRef').value = yr;
+      renderModalYearPills(yr);
+    }
+
+    function openClientModal(id = null) {
+      const modal = document.getElementById('clientModal');
+      const form = document.getElementById('clientForm');
+      form.reset();
+
+      if (id) {
+        const client = clients.find((c) => c.id === id);
+        if (!client) return;
+
+        document.getElementById('modalTitle').textContent = 'Editar Ficha MEI';
+        document.getElementById('clientId').value = client.id;
+        document.getElementById('fieldNome').value = client.nome || '';
+        document.getElementById('fieldCnpj').value = client.cnpj || '';
+        document.getElementById('fieldFone').value = client.fone || '';
+        document.getElementById('fieldSenhaGov').value = client.senhaGov || '';
+        document.getElementById('fieldStatus').value = client.status || 'Pendente';
+        const anoDisplay = client.anoRef === '-' ? '' : (client.anoRef || '');
+        document.getElementById('fieldAnoRef').value = anoDisplay;
+        document.getElementById('fieldValor').value = client.valor || '';
+        document.getElementById('fieldStatusFinanceiro').value = client.statusFinanceiro || 'Pendente';
+        document.getElementById('fieldObservacoes').value = client.observacoes || '';
+        renderModalYearPills(anoDisplay);
+      } else {
+        document.getElementById('modalTitle').textContent = 'Novo Cliente MEI / DASN-SIMEI';
+        document.getElementById('clientId').value = '';
+        document.getElementById('fieldStatus').value = 'Pendente';
+        document.getElementById('fieldStatusFinanceiro').value = 'Pendente';
+        const defaultYr = selectedYearFilter !== 'ALL' ? selectedYearFilter : '';
+        document.getElementById('fieldAnoRef').value = defaultYr;
+        renderModalYearPills(defaultYr);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClientModal() {
+      const modal = document.getElementById('clientModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('clientForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('clientId').value;
+      const nome = document.getElementById('fieldNome').value.trim();
+      if (!nome) return;
+
+      const anoRaw = document.getElementById('fieldAnoRef').value.trim();
+
+      if (/^\d{4}$/.test(anoRaw) && !availableYears.includes(anoRaw)) {
+        availableYears.push(anoRaw);
+        saveYearsToStorage();
+      }
+
+      const payload = {
+        id: id || `cli-${Date.now()}`,
+        nome,
+        cnpj: document.getElementById('fieldCnpj').value.trim(),
+        fone: document.getElementById('fieldFone').value.trim(),
+        senhaGov: document.getElementById('fieldSenhaGov').value.trim(),
+        status: document.getElementById('fieldStatus').value,
+        anoRef: anoRaw || '-',
+        valor: parseFloat(document.getElementById('fieldValor').value) || 0,
+        statusFinanceiro: document.getElementById('fieldStatusFinanceiro').value,
+        observacoes: document.getElementById('fieldObservacoes').value.trim()
+      };
+
+      if (id) {
+        const index = clients.findIndex((c) => c.id === id);
+        if (index !== -1) {
+          clients[index] = payload;
+          showToast('Cadastro atualizado com sucesso!', 'success');
+        }
+      } else {
+        clients.unshift(payload);
+        showToast('Novo cliente MEI adicionado!', 'success');
+      }
+
+      saveClientsToStorage();
+      renderYearTabs();
+      renderClients();
+      closeClientModal();
+    });
+
+    // ==================== EXCLUSÃO COM CONFIRMAÇÃO ====================
+    function openDeleteModal(id) {
+      const client = clients.find((c) => c.id === id);
+      if (!client) return;
+      clientToDeleteId = id;
+      document.getElementById('deleteClientName').textContent = client.nome;
+      document.getElementById('deleteClientYear').textContent =
+        client.anoRef && client.anoRef !== '-' ? `Ano ${client.anoRef}` : 'Sem ano definido';
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      clientToDeleteId = null;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      if (!clientToDeleteId) return;
+      clients = clients.filter((c) => c.id !== clientToDeleteId);
+      saveClientsToStorage();
+      renderYearTabs();
+      renderClients();
+      closeDeleteModal();
+      showToast('Registro removido.', 'info');
+    });
+
+    // ==================== MODAIS AUXILIARES E EXPORTAÇÃO CSV ====================
+    function openFirebaseGuideModal() {
+      const modal = document.getElementById('firebaseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFirebaseGuideModal() {
+      const modal = document.getElementById('firebaseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportCSV() {
+      const scoped = clients.filter((c) => matchesYear(c, selectedYearFilter));
+      const headers = [
+        'NOME',
+        'CNPJ',
+        'SENHA GOV',
+        'FONE',
+        'ANO REF. (SIMEI)',
+        'STATUS',
+        'VALOR COBRADO',
+        'STATUS FINANCEIRO',
+        'OBSERVACOES'
+      ];
+
+      const rows = scoped.map((c) => [
+        `"${(c.nome || '').replace(/"/g, '""')}"`,
+        `"${(c.cnpj || '').replace(/"/g, '""')}"`,
+        `"${(c.senhaGov || '').replace(/"/g, '""')}"`,
+        `"${(c.fone || '').replace(/"/g, '""')}"`,
+        `"${(c.anoRef || '').replace(/"/g, '""')}"`,
+        `"${(c.status || '').replace(/"/g, '""')}"`,
+        `"${Number(c.valor || 0).toFixed(2).replace('.', ',')}"`,
+        `"${(c.statusFinanceiro || '').replace(/"/g, '""')}"`,
+        `"${(c.observacoes || '').replace(/"/g, '""')}"`
+      ]);
+
+      const csvContent =
+        '\uFEFF' + [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const yearLabel = selectedYearFilter === 'ALL' ? 'Todos_Anos' : selectedYearFilter;
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Fonseca_Consultoria_MEI_${yearLabel}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Planilha CSV (${yearLabel}) exportada!`, 'success');
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        availableYears,
+        clients
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Fonseca_Consultoria_Backup_${stamp}.json`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado com sucesso!', 'success');
+    }
+
+    // ==================== UTILITÁRIOS ====================
+    function maskCNPJ(input) {
+      let v = input.value.replace(/\D/g, '');
+      if (v.length > 14) v = v.slice(0, 14);
+      v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+      v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+      v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+      v = v.replace(/(\d{4})(\d)/, '$1-$2');
+      input.value = v;
+    }
+
+    function formatCurrency(val) {
+      return Number(val || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function copyText(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(successMsg || 'Copiado!', 'success');
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const colors =
+        type === 'success'
+          ? 'bg-charcoal border-gold text-white'
+          : 'bg-charcoal border-neutral-600 text-gray-200';
+
+      const icon =
+        type === 'success'
+          ? '<i class="fa-solid fa-circle-check text-gold"></i>'
+          : '<i class="fa-solid fa-circle-info text-gold"></i>';
+
+      toast.className = `pointer-events-auto border ${colors} px-4 py-3 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2.5 fade-in`;
+      toast.innerHTML = `${icon}<span>${escapeHTML(message)}</span>`;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Expõe funções necessárias aos handlers inline do HTML
+    window.navigateTo = navigateTo;
+    window.logout = logout;
+    window.openClientModal = openClientModal;
+    window.closeClientModal = closeClientModal;
+    window.openDeleteModal = openDeleteModal;
+    window.closeDeleteModal = closeDeleteModal;
+    window.openNewYearModal = openNewYearModal;
+    window.closeNewYearModal = closeNewYearModal;
+    window.openCloneYearModal = openCloneYearModal;
+    window.closeCloneYearModal = closeCloneYearModal;
+    window.selectModalYear = selectModalYear;
+    window.selectYearFilter = selectYearFilter;
+    window.setStatusFilter = setStatusFilter;
+    window.renderClients = renderClients;
+    window.toggleRowPassword = toggleRowPassword;
+    window.quickUpdateStatus = quickUpdateStatus;
+    window.quickUpdateFinance = quickUpdateFinance;
+    window.copyText = copyText;
+    window.maskCNPJ = maskCNPJ;
+    window.exportCSV = exportCSV;
+    window.exportBackupJSON = exportBackupJSON;
+    window.openFirebaseGuideModal = openFirebaseGuideModal;
+    window.closeFirebaseGuideModal = closeFirebaseGuideModal;
+    window.resetInitialData = resetInitialData;
+  </script>
+</body>
+</html>
