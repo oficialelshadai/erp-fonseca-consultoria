@@ -101,24 +101,12 @@
     <div class="w-full max-w-md bg-charcoal/95 border border-gold/30 rounded-2xl p-7 sm:p-8 shadow-2xl fade-in">
       <!-- Marca / Logotipo -->
       <div class="flex flex-col items-center text-center mb-7">
-        <div class="w-full max-w-[270px] mb-3 flex items-center justify-center">
-          <svg viewBox="0 0 520 150" class="w-full h-auto brand-logo-blend" role="img" aria-label="Fonseca Consultoria Administrativa">
-            <defs>
-              <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#F7E39C" />
-                <stop offset="50%" stop-color="#D4AF37" />
-                <stop offset="100%" stop-color="#8F6B14" />
-              </linearGradient>
-            </defs>
-            <!-- Emblema circular com F -->
-            <circle cx="72" cy="75" r="52" fill="none" stroke="url(#goldMetal)" stroke-width="2.5" opacity="0.85" />
-            <circle cx="72" cy="75" r="45" fill="none" stroke="url(#goldMetal)" stroke-width="1" opacity="0.45" />
-            <path d="M36 96 C26 68, 44 34, 78 27" fill="none" stroke="url(#goldMetal)" stroke-width="2.5" stroke-linecap="round" />
-            <path d="M56 45 H94 L89 55 H68 V70 H85 L81 79 H68 V106 H56 Z" fill="url(#goldMetal)" />
-            <!-- Nome da Empresa -->
-            <text x="138" y="76" fill="url(#goldMetal)" font-family="Cinzel, serif" font-size="38" font-weight="700" letter-spacing="2">Fonseca</text>
-            <text x="140" y="102" fill="#E5E7EB" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" letter-spacing="3.2">CONSULTORIA ADMINISTRATIVA</text>
-          </svg>
+        <div class="w-full max-w-[290px] mb-3 flex items-center justify-center">
+          <img
+            src="./logo-fonseca.jpg"
+            alt="Fonseca Consultoria Administrativa"
+            class="w-full h-auto rounded-xl object-contain brand-logo-blend"
+          />
         </div>
         <p class="text-xs uppercase tracking-[0.2em] text-gold/80 font-semibold">
           Controle Interno • Acesso Restrito
@@ -204,9 +192,11 @@
     <header class="sticky top-0 z-30 bg-charcoal/95 backdrop-blur border-b border-neutral-800/90">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <button onclick="navigateTo('hub')" class="flex items-center gap-3 text-left cursor-pointer group">
-          <div class="w-9 h-9 rounded-xl bg-obsidian border border-gold/40 flex items-center justify-center text-gold font-display font-bold text-lg group-hover:border-gold transition">
-            F
-          </div>
+          <img
+            src="./logo-fonseca.jpg"
+            alt="Fonseca Consultoria Administrativa"
+            class="h-10 w-auto max-w-[140px] rounded-lg object-contain brand-logo-blend group-hover:brightness-110 transition"
+          />
           <div class="leading-tight">
             <span class="block font-display font-bold text-sm sm:text-base gold-gradient-text tracking-wide">
               Fonseca Consultoria
