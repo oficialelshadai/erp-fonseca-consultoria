@@ -1,3 +1,5 @@
+Codigo Novo
+
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
@@ -136,7 +138,7 @@
           </div>
         </div>
 
-        <div>
+<div>
           <label for="loginPass" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
             Senha
           </label>
@@ -148,7 +150,7 @@
               id="loginPass"
               type="password"
               required
-              autocomplete="current-password"
+              autocomplete="off"
               placeholder="Digite sua senha"
               class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-11 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
             />
@@ -156,8 +158,13 @@
               type="button"
               id="toggleLoginPass"
               aria-label="Mostrar ou ocultar senha"
+              onclick="toggleLoginPassVisibility()"
               class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gold transition cursor-pointer"
             >
+              <i id="loginPassEyeIcon" class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>            >
               <i class="fa-solid fa-eye text-sm"></i>
             </button>
           </div>
