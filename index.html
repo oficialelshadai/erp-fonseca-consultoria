@@ -57,7 +57,7 @@
     }
 
     .fade-in {
-      animation: fadeIn 0.25s ease-out;
+      animation: fadeIn 0.22s ease-out;
     }
 
     @keyframes fadeIn {
@@ -91,7 +91,7 @@
 
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ==================== TELA 1: ACESSO RESTRITO (LOGIN) ==================== -->
+  <!-- ==================== TELA 1: LOGIN ==================== -->
   <section id="loginScreen" class="min-h-screen w-full flex items-center justify-center p-4 bg-[radial-gradient(circle_at_top,#1a1405_0%,#060606_65%)]">
     <div class="w-full max-w-md mx-auto bg-charcoal/95 border border-gold/30 rounded-2xl p-6 sm:p-8 shadow-2xl fade-in">
       <div class="flex flex-col items-center text-center mb-7">
@@ -116,7 +116,7 @@
         </p>
       </div>
 
-      <form id="loginForm" onsubmit="return handleLoginSubmit(event)" class="space-y-4">
+      <form id="loginForm" class="space-y-4" novalidate>
         <div>
           <label for="loginUser" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
             Usuário
@@ -128,9 +128,8 @@
             <input
               id="loginUser"
               type="text"
-              required
               autocomplete="username"
-              placeholder="Digite seu usuário"
+              placeholder="Josivaldo Fonseca ou Crislayne Fonseca"
               class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
             />
           </div>
@@ -147,24 +146,23 @@
             <input
               id="loginPass"
               type="password"
-              required
               autocomplete="current-password"
               placeholder="Digite sua senha"
-              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-11 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-12 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
             />
             <button
               type="button"
               id="toggleLoginPass"
               aria-label="Mostrar ou ocultar senha"
-              onclick="toggleLoginPassVisibility(event)"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-gray-300 hover:text-gold hover:bg-white/5 transition cursor-pointer z-20"
+              onclick="window.fonsecaTogglePass && window.fonsecaTogglePass()"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-gray-300 hover:text-gold hover:bg-neutral-900 transition cursor-pointer z-20"
             >
-              <i id="loginPassEyeIcon" class="fa-solid fa-eye text-sm pointer-events-none"></i>
+              <i id="loginPassEyeIcon" class="fa-solid fa-eye text-sm"></i>
             </button>
           </div>
         </div>
 
-        <div id="loginError" class="hidden bg-rose-950/60 border border-rose-700/60 text-rose-200 text-xs rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+        <div id="loginError" class="hidden bg-rose-950/70 border border-rose-700/70 text-rose-200 text-xs rounded-xl px-3.5 py-2.5 flex items-center gap-2">
           <i class="fa-solid fa-circle-exclamation text-rose-400 shrink-0"></i>
           <span id="loginErrorText">Usuário ou senha inválidos.</span>
         </div>
@@ -181,19 +179,105 @@
       <div class="mt-5 pt-4 border-t border-neutral-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
         <span>ERP Interno v2.2</span>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="fillQuickLogin('admin')" class="text-gold/85 hover:text-gold underline decoration-dotted cursor-pointer">
-            Josivaldo
+          <button type="button" onclick="window.fonsecaQuickFill && window.fonsecaQuickFill('admin')" class="text-gold/85 hover:text-gold underline decoration-dotted cursor-pointer">
+            Preencher Josivaldo
           </button>
           <span>•</span>
-          <button type="button" onclick="fillQuickLogin('financeiro')" class="text-gold/85 hover:text-gold underline decoration-dotted cursor-pointer">
-            Crislayne (Financeiro)
+          <button type="button" onclick="window.fonsecaQuickFill && window.fonsecaQuickFill('financeiro')" class="text-gold/85 hover:text-gold underline decoration-dotted cursor-pointer">
+            Preencher Crislayne
           </button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== ESTRUTURA PRINCIPAL DO SISTEMA ==================== -->
+  <!-- Script dedicado ao login e botão do olho para garantir funcionamento imediato -->
+  <script>
+    (function () {
+      const LOGIN_USERS = {
+        'josivaldo fonseca': { pass: 'Fonseca2027', role: 'admin', label: 'Josivaldo Fonseca' },
+        'crislayne fonseca': { pass: 'Fonseca2027', role: 'financeiro', label: 'Crislayne Fonseca' }
+      };
+
+      function togglePass() {
+        const input = document.getElementById('loginPass');
+        const icon = document.getElementById('loginPassEyeIcon');
+        if (!input) return;
+        const showText = input.type === 'password';
+        input.type = showText ? 'text' : 'password';
+        if (icon) {
+          icon.className = showText ? 'fa-solid fa-eye-slash text-sm text-gold' : 'fa-solid fa-eye text-sm';
+        }
+      }
+
+      function quickFill(profile) {
+        const userInput = document.getElementById('loginUser');
+        const passInput = document.getElementById('loginPass');
+        const errBox = document.getElementById('loginError');
+        if (profile === 'financeiro') {
+          if (userInput) userInput.value = 'Crislayne Fonseca';
+        } else {
+          if (userInput) userInput.value = 'Josivaldo Fonseca';
+        }
+        if (passInput) passInput.value = 'Fonseca2027';
+        if (errBox) errBox.classList.add('hidden');
+      }
+
+      function onLoginSubmit(e) {
+        if (e) e.preventDefault();
+        const rawUser = (document.getElementById('loginUser')?.value || '')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .toLowerCase();
+        const rawPass = (document.getElementById('loginPass')?.value || '').trim();
+        const errBox = document.getElementById('loginError');
+        const errText = document.getElementById('loginErrorText');
+
+        const account = LOGIN_USERS[rawUser];
+        if (account && rawPass === account.pass) {
+          if (errBox) errBox.classList.add('hidden');
+          try {
+            sessionStorage.setItem('fonseca_erp_session_user_v1', account.label);
+          } catch (_) {}
+          if (typeof window.onAuthenticatedUser === 'function') {
+            window.onAuthenticatedUser(account);
+          } else {
+            document.getElementById('loginScreen')?.classList.add('hidden');
+            document.getElementById('appShell')?.classList.remove('hidden');
+          }
+        } else {
+          if (errText) {
+            errText.textContent = 'Usuário ou senha inválidos. Use Josivaldo Fonseca ou Crislayne Fonseca e senha Fonseca2027.';
+          }
+          if (errBox) errBox.classList.remove('hidden');
+        }
+      }
+
+      window.fonsecaTogglePass = togglePass;
+      window.fonsecaQuickFill = quickFill;
+
+      function attachLoginListeners() {
+        const form = document.getElementById('loginForm');
+        if (form && !form.dataset.loginBound) {
+          form.dataset.loginBound = '1';
+          form.addEventListener('submit', onLoginSubmit);
+        }
+        const eyeBtn = document.getElementById('toggleLoginPass');
+        if (eyeBtn && !eyeBtn.dataset.eyeBound) {
+          eyeBtn.dataset.eyeBound = '1';
+          eyeBtn.addEventListener('click', togglePass);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attachLoginListeners);
+      } else {
+        attachLoginListeners();
+      }
+    })();
+  </script>
+
+  <!-- ==================== ESTRUTURA PRINCIPAL ==================== -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-charcoal/95 backdrop-blur border-b border-neutral-800/90">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -216,6 +300,14 @@
 
         <div class="flex items-center gap-2 sm:gap-4">
           <span id="currentDateDisplay" class="hidden xl:inline-block text-xs text-gray-400"></span>
+
+          <button
+            onclick="navigateTo('maternidade')"
+            class="bg-obsidian hover:bg-gold/15 text-gray-200 hover:text-gold border border-neutral-800 hover:border-gold/30 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-baby-carriage text-gold"></i>
+            <span class="hidden md:inline">Maternidade</span>
+          </button>
 
           <button
             onclick="navigateTo('financeiro')"
@@ -252,11 +344,37 @@
           Selecione o serviço que deseja gerenciar
         </h1>
         <p class="text-sm text-gray-400 mt-1">
-          Escolha um módulo abaixo para acessar fichas, processos, status e fluxo financeiro integrado.
+          Acesse o módulo de Salário-Maternidade, MEI / DASN-SIMEI ou o Fluxo Financeiro consolidado.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <button
+          onclick="navigateTo('maternidade')"
+          class="text-left bg-charcoal hover:bg-graphite border border-gold/40 hover:border-gold rounded-2xl p-6 transition group cursor-pointer shadow-lg hover:shadow-gold/10 flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold text-xl">
+                <i class="fa-solid fa-baby-carriage"></i>
+              </div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-700/50">
+                Ativo
+              </span>
+            </div>
+            <h2 class="text-lg font-bold text-white group-hover:text-gold transition">
+              Salário-Maternidade
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-400 mt-1.5 leading-relaxed">
+              Controle de seguradas, CPF, senha Gov.br, data prevista/parto, contribuição, INSS/guia, protocolo, liberação e parcelas.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-neutral-800/80 flex items-center justify-between text-xs font-semibold text-gold">
+            <span>Acessar Salário-Maternidade</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
         <button
           onclick="navigateTo('mei')"
           class="text-left bg-charcoal hover:bg-graphite border border-gold/40 hover:border-gold rounded-2xl p-6 transition group cursor-pointer shadow-lg hover:shadow-gold/10 flex flex-col justify-between"
@@ -284,32 +402,6 @@
         </button>
 
         <button
-          onclick="navigateTo('maternidade')"
-          class="text-left bg-charcoal hover:bg-graphite border border-gold/40 hover:border-gold rounded-2xl p-6 transition group cursor-pointer shadow-lg hover:shadow-gold/10 flex flex-col justify-between"
-        >
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold text-xl">
-                <i class="fa-solid fa-baby-carriage"></i>
-              </div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-700/50">
-                Ativo
-              </span>
-            </div>
-            <h2 class="text-lg font-bold text-white group-hover:text-gold transition">
-              Salário-Maternidade
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-400 mt-1.5 leading-relaxed">
-              Controle de seguradas, CPF, senha Gov.br, data prevista/parto, tipo de contribuição, INSS/guia, protocolo, liberação e parcelas.
-            </p>
-          </div>
-          <div class="mt-6 pt-4 border-t border-neutral-800/80 flex items-center justify-between text-xs font-semibold text-gold">
-            <span>Acessar Salário-Maternidade</span>
-            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
-          </div>
-        </button>
-
-        <button
           onclick="navigateTo('financeiro')"
           class="text-left bg-charcoal hover:bg-graphite border border-gold/40 hover:border-gold rounded-2xl p-6 transition group cursor-pointer shadow-lg hover:shadow-gold/10 flex flex-col justify-between"
         >
@@ -326,7 +418,7 @@
               Fluxo Financeiro
             </h2>
             <p class="text-xs sm:text-sm text-gray-400 mt-1.5 leading-relaxed">
-              Visão consolidada de honorários, 1ª e 2ª parcelas pagas ou pendentes em MEI e Salário-Maternidade com atualização integrada.
+              Visão consolidada de honorários, 1ª e 2ª parcelas pagas ou pendentes em Salário-Maternidade e MEI.
             </p>
           </div>
           <div class="mt-6 pt-4 border-t border-neutral-800/80 flex items-center justify-between text-xs font-semibold text-gold">
@@ -337,190 +429,7 @@
       </div>
     </main>
 
-    <!-- ==================== TELA 3: MÓDULO MEI / DASN-SIMEI ==================== -->
-    <main id="meiScreen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 fade-in">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-        <div>
-          <button
-            onclick="navigateTo('hub')"
-            class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline mb-2 cursor-pointer"
-          >
-            <i class="fa-solid fa-arrow-left"></i>
-            <span>Voltar para Serviços</span>
-          </button>
-          <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-xl sm:text-2xl font-bold text-white">
-              MEI / DASN-SIMEI
-            </h1>
-            <span id="activeYearBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/40">
-              Todos os Anos
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-gray-400 mt-0.5">
-            Declaração Anual do Simples Nacional para o Microempreendedor Individual
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button
-            onclick="navigateTo('financeiro')"
-            class="bg-charcoal hover:bg-graphite text-gold border border-gold/40 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-2"
-          >
-            <i class="fa-solid fa-wallet"></i>
-            <span>Ver Financeiro</span>
-          </button>
-          <button
-            onclick="exportCSV()"
-            class="bg-charcoal hover:bg-graphite text-gray-200 border border-neutral-700 hover:border-gold/50 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-2"
-          >
-            <i class="fa-solid fa-file-csv text-gold"></i>
-            <span>Exportar CSV</span>
-          </button>
-          <button
-            onclick="openClientModal()"
-            class="gold-gradient-bg hover:brightness-105 text-obsidian font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-gold/10 transition cursor-pointer flex items-center gap-2"
-          >
-            <i class="fa-solid fa-user-plus"></i>
-            <span>Novo Cliente MEI</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-charcoal border border-neutral-800 rounded-2xl p-3.5 mb-6">
-        <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-            <i class="fa-regular fa-calendar-check text-gold"></i>
-            Filtrar por Ano de Declaração (DASN-SIMEI)
-          </span>
-        </div>
-        <div id="yearTabsContainer" class="flex flex-wrap items-center gap-2"></div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p id="kpiLabelClients" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              Clientes MEI (Geral)
-            </p>
-            <p id="meiStatTotal" class="text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-gold text-lg">
-            <i class="fa-solid fa-users"></i>
-          </div>
-        </div>
-
-        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p id="kpiLabelDone" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              DASN Entregues (Geral)
-            </p>
-            <p id="meiStatDone" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 text-lg">
-            <i class="fa-solid fa-file-circle-check"></i>
-          </div>
-        </div>
-
-        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p id="kpiLabelPending" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              Declarações Pendentes (Geral)
-            </p>
-            <p id="meiStatPending" class="text-2xl sm:text-3xl font-bold text-amber-400 mt-1">0</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 text-lg">
-            <i class="fa-regular fa-clock"></i>
-          </div>
-        </div>
-
-        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p id="kpiLabelRevenue" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              Recebido MEI (Geral)
-            </p>
-            <p id="meiStatPaid" class="text-2xl sm:text-3xl font-bold text-gold mt-1">R$ 0,00</p>
-            <p id="meiStatUnpaid" class="text-[11px] text-gray-400 mt-0.5">A receber: R$ 0,00</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-gold text-lg">
-            <i class="fa-solid fa-coins"></i>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-charcoal border border-neutral-800 rounded-2xl p-4 mb-5 space-y-3.5">
-        <div class="flex flex-col md:flex-row gap-3">
-          <div class="relative flex-1">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
-            <input
-              id="searchInput"
-              type="text"
-              oninput="renderClients()"
-              placeholder="Buscar por nome, CNPJ, telefone ou observação..."
-              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
-            />
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label for="financeFilter" class="text-xs text-gray-400 whitespace-nowrap">Financeiro:</label>
-            <select
-              id="financeFilter"
-              onchange="renderClients()"
-              class="bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none cursor-pointer"
-            >
-              <option value="ALL">Todos</option>
-              <option value="Pago">Pago</option>
-              <option value="Parcial">Parcial (1ª Paga)</option>
-              <option value="Pendente">Pendente</option>
-              <option value="Isento">Isento</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <span class="text-xs text-gray-500 mr-1">Status:</span>
-          <button type="button" data-status-btn="ALL" onclick="setStatusFilter('ALL')" class="status-filter-btn">Todos</button>
-          <button type="button" data-status-btn="Pendente" onclick="setStatusFilter('Pendente')" class="status-filter-btn">Pendente</button>
-          <button type="button" data-status-btn="Em Análise" onclick="setStatusFilter('Em Análise')" class="status-filter-btn">Em Análise</button>
-          <button type="button" data-status-btn="Declarado" onclick="setStatusFilter('Declarado')" class="status-filter-btn">Declarado</button>
-          <button type="button" data-status-btn="Entregue ao Cliente" onclick="setStatusFilter('Entregue ao Cliente')" class="status-filter-btn">Entregue ao Cliente</button>
-        </div>
-      </div>
-
-      <div class="bg-charcoal border border-neutral-800 rounded-2xl overflow-hidden shadow-xl">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-obsidian/90 border-b border-neutral-800 text-[11px] font-semibold uppercase tracking-wider text-gold/90">
-                <th class="py-3.5 px-4">Nome / CNPJ</th>
-                <th class="py-3.5 px-4">Senha Gov</th>
-                <th class="py-3.5 px-4">Fone</th>
-                <th class="py-3.5 px-4">Ano Ref. (SIMEI)</th>
-                <th class="py-3.5 px-4">Status</th>
-                <th class="py-3.5 px-4">Valor Cobrado</th>
-                <th class="py-3.5 px-4">Status Financeiro</th>
-                <th class="py-3.5 px-4">Observações</th>
-                <th class="py-3.5 px-4 text-right min-w-[125px]">Ações</th>
-              </tr>
-            </thead>
-            <tbody id="clientsTableBody" class="divide-y divide-neutral-800/80 text-sm"></tbody>
-          </table>
-        </div>
-
-        <div id="emptyState" class="hidden py-14 px-4 text-center">
-          <div class="w-12 h-12 rounded-2xl bg-obsidian border border-neutral-800 flex items-center justify-center text-gray-500 mx-auto mb-3 text-lg">
-            <i class="fa-regular fa-folder-open"></i>
-          </div>
-          <p id="emptyStateTitle" class="text-sm font-medium text-gray-300">
-            Nenhum cliente encontrado com esse filtro.
-          </p>
-          <p class="text-xs text-gray-500 mt-1">
-            Altere os filtros, selecione outro ano ou clique em "Novo Cliente MEI".
-          </p>
-        </div>
-      </div>
-    </main>
-
-    <!-- ==================== TELA 4: MÓDULO SALÁRIO-MATERNIDADE ==================== -->
+    <!-- ==================== TELA 3: SALÁRIO-MATERNIDADE ==================== -->
     <main id="maternidadeScreen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 fade-in">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
         <div>
@@ -707,7 +616,166 @@
       </div>
     </main>
 
-    <!-- ==================== TELA 5: FLUXO FINANCEIRO ==================== -->
+    <!-- ==================== TELA 4: MÓDULO MEI / DASN-SIMEI ==================== -->
+    <main id="meiScreen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 fade-in">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+        <div>
+          <button
+            onclick="navigateTo('hub')"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline mb-2 cursor-pointer"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar para Serviços</span>
+          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-xl sm:text-2xl font-bold text-white">
+              MEI / DASN-SIMEI
+            </h1>
+            <span id="activeYearBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/40">
+              Todos os Anos
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-400 mt-0.5">
+            Declaração Anual do Simples Nacional para o Microempreendedor Individual
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            onclick="navigateTo('financeiro')"
+            class="bg-charcoal hover:bg-graphite text-gold border border-gold/40 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-2"
+          >
+            <i class="fa-solid fa-wallet"></i>
+            <span>Ver Financeiro</span>
+          </button>
+          <button
+            onclick="exportCSV()"
+            class="bg-charcoal hover:bg-graphite text-gray-200 border border-neutral-700 hover:border-gold/50 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-2"
+          >
+            <i class="fa-solid fa-file-csv text-gold"></i>
+            <span>Exportar CSV</span>
+          </button>
+          <button
+            onclick="openClientModal()"
+            class="gold-gradient-bg hover:brightness-105 text-obsidian font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-gold/10 transition cursor-pointer flex items-center gap-2"
+          >
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Novo Cliente MEI</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-charcoal border border-neutral-800 rounded-2xl p-3.5 mb-6">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2.5">
+          <i class="fa-regular fa-calendar-check text-gold mr-1"></i>
+          Filtrar por Ano de Declaração (DASN-SIMEI)
+        </span>
+        <div id="yearTabsContainer" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p id="kpiLabelClients" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Clientes MEI (Geral)</p>
+            <p id="meiStatTotal" class="text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-gold text-lg">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p id="kpiLabelDone" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">DASN Entregues (Geral)</p>
+            <p id="meiStatDone" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 text-lg">
+            <i class="fa-solid fa-file-circle-check"></i>
+          </div>
+        </div>
+        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p id="kpiLabelPending" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Declarações Pendentes (Geral)</p>
+            <p id="meiStatPending" class="text-2xl sm:text-3xl font-bold text-amber-400 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 text-lg">
+            <i class="fa-regular fa-clock"></i>
+          </div>
+        </div>
+        <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p id="kpiLabelRevenue" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Recebido MEI (Geral)</p>
+            <p id="meiStatPaid" class="text-2xl sm:text-3xl font-bold text-gold mt-1">R$ 0,00</p>
+            <p id="meiStatUnpaid" class="text-[11px] text-gray-400 mt-0.5">A receber: R$ 0,00</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-gold text-lg">
+            <i class="fa-solid fa-coins"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-charcoal border border-neutral-800 rounded-2xl p-4 mb-5 space-y-3.5">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+            <input
+              id="searchInput"
+              type="text"
+              oninput="renderClients()"
+              placeholder="Buscar por nome, CNPJ, telefone ou observação..."
+              class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none transition"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="financeFilter" class="text-xs text-gray-400 whitespace-nowrap">Financeiro:</label>
+            <select
+              id="financeFilter"
+              onchange="renderClients()"
+              class="bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none cursor-pointer"
+            >
+              <option value="ALL">Todos</option>
+              <option value="Pago">Pago</option>
+              <option value="Parcial">Parcial (1ª Paga)</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Isento">Isento</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs text-gray-500 mr-1">Status:</span>
+          <button type="button" data-status-btn="ALL" onclick="setStatusFilter('ALL')" class="status-filter-btn">Todos</button>
+          <button type="button" data-status-btn="Pendente" onclick="setStatusFilter('Pendente')" class="status-filter-btn">Pendente</button>
+          <button type="button" data-status-btn="Em Análise" onclick="setStatusFilter('Em Análise')" class="status-filter-btn">Em Análise</button>
+          <button type="button" data-status-btn="Declarado" onclick="setStatusFilter('Declarado')" class="status-filter-btn">Declarado</button>
+          <button type="button" data-status-btn="Entregue ao Cliente" onclick="setStatusFilter('Entregue ao Cliente')" class="status-filter-btn">Entregue ao Cliente</button>
+        </div>
+      </div>
+
+      <div class="bg-charcoal border border-neutral-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-obsidian/90 border-b border-neutral-800 text-[11px] font-semibold uppercase tracking-wider text-gold/90">
+                <th class="py-3.5 px-4">Nome / CNPJ</th>
+                <th class="py-3.5 px-4">Senha Gov</th>
+                <th class="py-3.5 px-4">Fone</th>
+                <th class="py-3.5 px-4">Ano Ref. (SIMEI)</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4">Valor Cobrado</th>
+                <th class="py-3.5 px-4">Status Financeiro</th>
+                <th class="py-3.5 px-4">Observações</th>
+                <th class="py-3.5 px-4 text-right min-w-[115px]">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTableBody" class="divide-y divide-neutral-800/80 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden py-14 px-4 text-center">
+          <p class="text-sm font-medium text-gray-300">Nenhum cliente encontrado com esse filtro.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TELA 5: PÁGINA DO FLUXO FINANCEIRO ==================== -->
     <main id="financeiroScreen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 fade-in">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
         <div>
@@ -727,7 +795,7 @@
             </span>
           </div>
           <p class="text-xs sm:text-sm text-gray-400 mt-0.5">
-            Tudo que você marca como pago (1ª parcela, 2ª parcela ou quitação) nos serviços ou aqui reflete automaticamente.
+            Controle unificado de honorários de Salário-Maternidade e MEI / DASN-SIMEI.
           </p>
         </div>
 
@@ -745,9 +813,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              Total Contratado
-            </p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Total Contratado</p>
             <p id="finStatTotalContratado" class="text-2xl sm:text-3xl font-bold text-white mt-1">R$ 0,00</p>
             <p id="finStatCountTotal" class="text-[11px] text-gray-400 mt-0.5">0 atendimentos</p>
           </div>
@@ -758,9 +824,7 @@
 
         <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              Total Recebido
-            </p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Total Recebido</p>
             <p id="finStatRecebido" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">R$ 0,00</p>
             <p id="finStatParcelasPagas" class="text-[11px] text-emerald-300/80 mt-0.5">0 parcela(s) paga(s)</p>
           </div>
@@ -771,9 +835,7 @@
 
         <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              Saldo a Receber
-            </p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Saldo a Receber</p>
             <p id="finStatAReceber" class="text-2xl sm:text-3xl font-bold text-amber-400 mt-1">R$ 0,00</p>
             <p id="finStatParcelasPendentes" class="text-[11px] text-amber-300/80 mt-0.5">0 parcela(s) em aberto</p>
           </div>
@@ -784,9 +846,7 @@
 
         <div class="bg-charcoal border border-neutral-800 rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-              Taxa de Recebimento
-            </p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Taxa de Recebimento</p>
             <p id="finStatPercent" class="text-2xl sm:text-3xl font-bold text-gold mt-1">0%</p>
             <p class="text-[11px] text-gray-400 mt-0.5">Sobre o valor total</p>
           </div>
@@ -814,8 +874,8 @@
           class="bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none cursor-pointer"
         >
           <option value="ALL">Todos os Serviços</option>
-          <option value="MEI">MEI / DASN-SIMEI</option>
           <option value="MATERNIDADE">Salário-Maternidade</option>
+          <option value="MEI">MEI / DASN-SIMEI</option>
         </select>
 
         <select
@@ -824,2425 +884,3 @@
           class="bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none cursor-pointer"
         >
           <option value="ALL">Todas Situações</option>
-          <option value="Pago">Pago</option>
-          <option value="Parcial">Parcial (1ª Paga)</option>
-          <option value="Pendente">Pendente</option>
-          <option value="Isento">Isento</option>
-        </select>
-      </div>
-
-      <div class="bg-charcoal border border-neutral-800 rounded-2xl overflow-hidden shadow-xl">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-obsidian/90 border-b border-neutral-800 text-[11px] font-semibold uppercase tracking-wider text-gold/90">
-                <th class="py-3.5 px-4">Serviço</th>
-                <th class="py-3.5 px-4">Cliente</th>
-                <th class="py-3.5 px-4">Referência / Processo</th>
-                <th class="py-3.5 px-4">Valor Total</th>
-                <th class="py-3.5 px-4">Controle de Parcelas</th>
-                <th class="py-3.5 px-4">Pago / Falta</th>
-                <th class="py-3.5 px-4">Situação</th>
-                <th class="py-3.5 px-4 text-right">Ficha</th>
-              </tr>
-            </thead>
-            <tbody id="finTableBody" class="divide-y divide-neutral-800/80 text-sm"></tbody>
-          </table>
-        </div>
-
-        <div id="finEmptyState" class="hidden py-14 px-4 text-center">
-          <p class="text-sm font-medium text-gray-300">Nenhum lançamento financeiro encontrado.</p>
-        </div>
-      </div>
-    </main>
-
-    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-6">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 bg-charcoal/60 border border-neutral-800/80 rounded-xl px-4 py-3">
-        <div class="flex items-center gap-2">
-          <i id="cloudStatusIcon" class="fa-solid fa-database text-gold"></i>
-          <span id="cloudStatusText">Modo Local ativo • Dados salvos no navegador e prontos para backup/exportação.</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-4">
-          <button onclick="exportBackupJSON()" class="text-gray-300 hover:text-gold cursor-pointer" title="Baixar cópia completa em JSON">
-            <i class="fa-solid fa-download mr-1"></i>Backup JSON
-          </button>
-          <button onclick="openFirebaseGuideModal()" class="text-gold hover:underline cursor-pointer">
-            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Conectar Nuvem (Firebase)
-          </button>
-          <button onclick="resetInitialData()" class="text-neutral-500 hover:text-gray-300 cursor-pointer" title="Restaurar os registros originais">
-            Restaurar dados iniciais
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAIS ==================== -->
-  <div id="clientModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl fade-in">
-      <div class="flex items-center justify-between border-b border-neutral-800 pb-4 mb-5">
-        <h3 id="modalTitle" class="text-lg font-bold gold-gradient-text">
-          Novo Cliente MEI / DASN-SIMEI
-        </h3>
-        <button onclick="closeClientModal()" class="text-gray-400 hover:text-white cursor-pointer">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <form id="clientForm" class="space-y-4">
-        <input type="hidden" id="clientId" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="fieldNome" class="block text-xs font-semibold text-gray-300 mb-1">Nome do Cliente *</label>
-            <input id="fieldNome" type="text" required placeholder="Ex.: Maria Aparecida Silva" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-          </div>
-
-          <div>
-            <label for="fieldCnpj" class="block text-xs font-semibold text-gray-300 mb-1">CNPJ</label>
-            <input id="fieldCnpj" type="text" oninput="maskCNPJ(this)" placeholder="00.000.000/0001-00" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="fieldFone" class="block text-xs font-semibold text-gray-300 mb-1">Telefone / WhatsApp</label>
-            <input id="fieldFone" type="text" placeholder="Ex.: 81 99999-9999" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-          </div>
-
-          <div>
-            <label for="fieldSenhaGov" class="block text-xs font-semibold text-gray-300 mb-1">Senha Gov.br</label>
-            <input id="fieldSenhaGov" type="text" placeholder="Senha do portal Gov.br" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="bg-obsidian border border-neutral-800 rounded-xl p-3.5">
-          <label for="fieldAnoRef" class="block text-xs font-semibold text-gold mb-2">
-            Ano Ref. (SIMEI) — Seleção rápida ou digitação livre
-          </label>
-          <div id="modalYearPills" class="flex flex-wrap gap-2 mb-2.5"></div>
-          <input id="fieldAnoRef" type="text" placeholder="Ex.: 2025, 2026, 2027 ou 2024 e 2025" class="w-full bg-charcoal border border-neutral-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label for="fieldStatus" class="block text-xs font-semibold text-gray-300 mb-1">Status da Declaração</label>
-            <select id="fieldStatus" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="Pendente">Pendente</option>
-              <option value="Em Análise">Em Análise</option>
-              <option value="Declarado">Declarado</option>
-              <option value="Entregue ao Cliente">Entregue ao Cliente</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="fieldValor" class="block text-xs font-semibold text-gray-300 mb-1">Valor Cobrado (R$)</label>
-            <input id="fieldValor" type="number" step="0.01" min="0" placeholder="0.00" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-          </div>
-
-          <div>
-            <label for="fieldStatusFinanceiro" class="block text-xs font-semibold text-gray-300 mb-1">Status Financeiro</label>
-            <select id="fieldStatusFinanceiro" onchange="syncMeiModalStatusChange()" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="Pendente">Pendente</option>
-              <option value="Parcial">Parcial (1ª Paga)</option>
-              <option value="Pago">Pago</option>
-              <option value="Isento">Isento</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="bg-obsidian border border-neutral-800 rounded-xl p-3.5 flex flex-wrap items-center gap-4">
-          <div>
-            <label for="fieldMeiParcelas" class="block text-[11px] font-semibold text-gray-400 mb-1">Parcelamento</label>
-            <select id="fieldMeiParcelas" onchange="toggleMeiInstallmentsBox()" class="bg-charcoal border border-neutral-700 rounded-lg px-3 py-1.5 text-xs text-white cursor-pointer">
-              <option value="1">1x (À vista / Parcela única)</option>
-              <option value="2">2x (1ª e 2ª Parcela)</option>
-            </select>
-          </div>
-
-          <label class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer pt-3">
-            <input id="fieldMeiP1" type="checkbox" onchange="updateMeiStatusFromChecks()" class="accent-gold w-4 h-4 cursor-pointer" />
-            <span>1ª Parcela Paga</span>
-          </label>
-
-          <label id="fieldMeiP2Wrap" class="hidden inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer pt-3">
-            <input id="fieldMeiP2" type="checkbox" onchange="updateMeiStatusFromChecks()" class="accent-gold w-4 h-4 cursor-pointer" />
-            <span>2ª Parcela Paga</span>
-          </label>
-        </div>
-
-        <div>
-          <label for="fieldObservacoes" class="block text-xs font-semibold text-gray-300 mb-1">Observações / Pendências</label>
-          <textarea id="fieldObservacoes" rows="2" placeholder="Ex.: Retificar na Pessoa Física e declarar no MEI ano 2025..." class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none resize-none"></textarea>
-        </div>
-
-        <div class="pt-3 border-t border-neutral-800 flex items-center justify-end gap-2.5">
-          <button type="button" onclick="closeClientModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-obsidian hover:bg-neutral-800 text-gray-300 border border-neutral-700 cursor-pointer">
-            Cancelar
-          </button>
-          <button type="submit" class="gold-gradient-bg text-obsidian font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
-            Salvar Ficha
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="matModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl fade-in">
-      <div class="flex items-center justify-between border-b border-neutral-800 pb-4 mb-5">
-        <h3 id="matModalTitle" class="text-lg font-bold gold-gradient-text">
-          Novo Processo — Salário-Maternidade
-        </h3>
-        <button onclick="closeMatModal()" class="text-gray-400 hover:text-white cursor-pointer">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <form id="matForm" class="space-y-4">
-        <input type="hidden" id="matId" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="sm:col-span-2">
-            <label for="matNome" class="block text-xs font-semibold text-gray-300 mb-1">Nome Completo *</label>
-            <input id="matNome" type="text" required placeholder="Ex.: Adriana Da Silva Santos" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-          </div>
-          <div>
-            <label for="matSexo" class="block text-xs font-semibold text-gray-300 mb-1">Sexo</label>
-            <select id="matSexo" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="">Selecionar</option>
-              <option value="F">F</option>
-              <option value="M">M</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label for="matCpf" class="block text-xs font-semibold text-gray-300 mb-1">CPF</label>
-            <input id="matCpf" type="text" oninput="maskCPF(this)" placeholder="000.000.000-00" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none" />
-          </div>
-          <div>
-            <label for="matSenhaGov" class="block text-xs font-semibold text-gray-300 mb-1">Senha Gov.br</label>
-            <input id="matSenhaGov" type="text" placeholder="Senha Gov.br" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none" />
-          </div>
-          <div>
-            <label for="matFone" class="block text-xs font-semibold text-gray-300 mb-1">Fone / WhatsApp</label>
-            <input id="matFone" type="text" placeholder="Ex.: 81 98717-3258" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label for="matDataParto" class="block text-xs font-semibold text-gray-300 mb-1">Data Prevista / Parto</label>
-            <input id="matDataParto" type="text" placeholder="Ex.: 09/12/2026 ou Setembro/Outubro" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-          </div>
-
-          <div>
-            <label for="matTipoContrib" class="block text-xs font-semibold text-gray-300 mb-1">Tipo de Contribuição</label>
-            <select id="matTipoContrib" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="Empregado(a)">Empregado(a)</option>
-              <option value="Contribuinte Individual">Contribuinte Individual</option>
-              <option value="Facultativo">Facultativo</option>
-              <option value="MEI">MEI</option>
-              <option value="CLT / Período da Graça">CLT / Período da Graça</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="matStatus" class="block text-xs font-semibold text-gray-300 mb-1">Status do Processo</label>
-            <select id="matStatus" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="Aguardando Registro de Nascimento">Aguardando Registro de Nascimento</option>
-              <option value="Em Análise">Em Análise</option>
-              <option value="Exigência">Exigência</option>
-              <option value="Concedido/Aprovado">Concedido/Aprovado</option>
-              <option value="Indeferido">Indeferido</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div>
-            <label for="matInssPg" class="block text-xs font-semibold text-gray-300 mb-1">INSS PG</label>
-            <select id="matInssPg" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="">Selecionar</option>
-              <option value="Sim">Sim</option>
-              <option value="Não">Não</option>
-              <option value="Pendente">Pendente</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="matGuiaRecolhida" class="block text-xs font-semibold text-gray-300 mb-1">Guia Recolhida</label>
-            <select id="matGuiaRecolhida" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="">Selecionar</option>
-              <option value="Sim">Sim</option>
-              <option value="Não">Não</option>
-              <option value="Pendente">Pendente</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="matProtocolo" class="block text-xs font-semibold text-gray-300 mb-1">Nº Protocolo</label>
-            <input id="matProtocolo" type="text" placeholder="Ex.: 8255634532563" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none" />
-          </div>
-
-          <div>
-            <label for="matLiberado" class="block text-xs font-semibold text-gray-300 mb-1">Liberado</label>
-            <select id="matLiberado" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="">Selecionar</option>
-              <option value="Sim">Sim</option>
-              <option value="Não">Não</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="bg-obsidian border border-neutral-800 rounded-xl p-4 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label for="matValor" class="block text-xs font-semibold text-gold mb-1">Valor Honorários (R$)</label>
-              <input id="matValor" type="number" step="0.01" min="0" placeholder="0.00" class="w-full bg-charcoal border border-neutral-700 focus:border-gold rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
-            </div>
-
-            <div>
-              <label for="matParcelas" class="block text-xs font-semibold text-gold mb-1">Parcelas</label>
-              <select id="matParcelas" onchange="toggleMatInstallmentsBox()" class="w-full bg-charcoal border border-neutral-700 focus:border-gold rounded-xl px-3 py-2 text-sm text-white focus:outline-none cursor-pointer">
-                <option value="2">2 Parcelas (1ª e 2ª)</option>
-                <option value="1">1 Parcela (À vista)</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="matStatusFinanceiro" class="block text-xs font-semibold text-gold mb-1">Status Financeiro</label>
-              <select id="matStatusFinanceiro" onchange="syncMatModalStatusChange()" class="w-full bg-charcoal border border-neutral-700 focus:border-gold rounded-xl px-3 py-2 text-sm text-white focus:outline-none cursor-pointer">
-                <option value="Pendente">Pendente</option>
-                <option value="Parcial">Parcial (1ª Paga)</option>
-                <option value="Pago">Pago</option>
-                <option value="Isento">Isento</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-5 pt-1">
-            <label class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer">
-              <input id="matP1" type="checkbox" onchange="updateMatStatusFromChecks()" class="accent-gold w-4 h-4 cursor-pointer" />
-              <span>1ª Parcela Paga</span>
-            </label>
-
-            <label id="matP2Wrap" class="inline-flex items-center gap-2 text-xs text-gray-200 cursor-pointer">
-              <input id="matP2" type="checkbox" onchange="updateMatStatusFromChecks()" class="accent-gold w-4 h-4 cursor-pointer" />
-              <span>2ª Parcela Paga</span>
-            </label>
-          </div>
-        </div>
-
-        <div>
-          <label for="matObservacoes" class="block text-xs font-semibold text-gray-300 mb-1">Observações</label>
-          <textarea id="matObservacoes" rows="2" placeholder="Anotações do processo, documentos pendentes ou acordos..." class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none resize-none"></textarea>
-        </div>
-
-        <div class="pt-3 border-t border-neutral-800 flex items-center justify-end gap-2.5">
-          <button type="button" onclick="closeMatModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-obsidian hover:bg-neutral-800 text-gray-300 border border-neutral-700 cursor-pointer">
-            Cancelar
-          </button>
-          <button type="submit" class="gold-gradient-bg text-obsidian font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
-            Salvar Processo
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="cloneYearModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-md p-6 shadow-2xl fade-in">
-      <div class="flex items-center justify-between border-b border-neutral-800 pb-3.5 mb-4">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i class="fa-solid fa-copy text-gold"></i>
-          <span>Lançar em Outro Exercício</span>
-        </h3>
-        <button onclick="closeCloneYearModal()" class="text-gray-400 hover:text-white cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <p class="text-xs text-gray-400 mb-4">
-        Duplicar dados cadastrais de <strong id="cloneClientName" class="text-gold"></strong> para um novo ano de declaração:
-      </p>
-
-      <form id="cloneYearForm" class="space-y-4">
-        <input type="hidden" id="cloneSourceClientId" />
-
-        <div>
-          <label for="cloneTargetYear" class="block text-xs font-semibold text-gray-300 mb-1">Ano de Referência</label>
-          <select id="cloneTargetYear" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none cursor-pointer"></select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="cloneTargetValor" class="block text-xs font-semibold text-gray-300 mb-1">Valor Cobrado (R$)</label>
-            <input id="cloneTargetValor" type="number" step="0.01" min="0" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
-          </div>
-          <div>
-            <label for="cloneTargetFinance" class="block text-xs font-semibold text-gray-300 mb-1">Financeiro</label>
-            <select id="cloneTargetFinance" class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3 py-2 text-sm text-white focus:outline-none cursor-pointer">
-              <option value="Pendente">Pendente</option>
-              <option value="Parcial">Parcial (1ª Paga)</option>
-              <option value="Pago">Pago</option>
-              <option value="Isento">Isento</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="pt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeCloneYearModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian text-gray-300 border border-neutral-700 cursor-pointer">
-            Cancelar
-          </button>
-          <button type="submit" class="gold-gradient-bg text-obsidian font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
-            Criar Lançamento
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="newYearModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-sm p-6 shadow-2xl fade-in">
-      <div class="flex items-center justify-between border-b border-neutral-800 pb-3 mb-4">
-        <h3 class="text-base font-bold text-white">Adicionar Ano de Exercício</h3>
-        <button onclick="closeNewYearModal()" class="text-gray-400 hover:text-white cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="newYearForm" class="space-y-4">
-        <div>
-          <label for="newYearInput" class="block text-xs font-semibold text-gray-300 mb-1">Ano (4 dígitos)</label>
-          <input id="newYearInput" type="number" min="2015" max="2099" required class="w-full bg-obsidian border border-neutral-800 focus:border-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeNewYearModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian text-gray-300 border border-neutral-700 cursor-pointer">
-            Cancelar
-          </button>
-          <button type="submit" class="gold-gradient-bg text-obsidian font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
-            Adicionar Ano
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="bg-charcoal border border-rose-800/60 rounded-2xl w-full max-w-sm p-6 shadow-2xl fade-in">
-      <h3 class="text-base font-bold text-white flex items-center gap-2">
-        <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
-        <span>Excluir Registro?</span>
-      </h3>
-      <p class="text-xs text-gray-400 mt-2 leading-relaxed">
-        Você está prestes a remover <strong id="deleteClientName" class="text-white"></strong> (<span id="deleteClientYear"></span>). Essa ação não pode ser desfeita.
-      </p>
-      <div class="mt-5 flex justify-end gap-2">
-        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-obsidian text-gray-300 border border-neutral-700 cursor-pointer">
-          Cancelar
-        </button>
-        <button type="button" id="confirmDeleteBtn" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
-          Excluir
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="firebaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="bg-charcoal border border-gold/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl fade-in">
-      <div class="flex items-center justify-between border-b border-neutral-800 pb-4 mb-4">
-        <h3 class="text-lg font-bold gold-gradient-text flex items-center gap-2">
-          <i class="fa-solid fa-cloud"></i>
-          Conexão na Nuvem + GitHub Pages
-        </h3>
-        <button onclick="closeFirebaseGuideModal()" class="text-gray-400 hover:text-white cursor-pointer">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <div class="space-y-4 text-xs sm:text-sm text-gray-300 leading-relaxed">
-        <p>
-          O sistema salva automaticamente no navegador e permite exportar/importar backup JSON ou CSV a qualquer momento.
-        </p>
-        <div class="bg-obsidian border border-neutral-800 rounded-xl p-4 space-y-2">
-          <p class="text-gold font-semibold">GitHub Pages</p>
-          <p class="text-gray-400 text-xs">Envie este arquivo como <code class="text-gray-200">index.html</code> para o repositório e aguarde o deploy do GitHub Pages.</p>
-        </div>
-        <div id="cloudDiagnosticBox" class="bg-black/70 border border-neutral-800 rounded-xl p-3.5 text-xs text-gray-400 font-mono">
-          Modo Local ativo • Armazenamento local funcionando normalmente.
-        </div>
-      </div>
-      <div class="mt-6 flex justify-end">
-        <button onclick="closeFirebaseGuideModal()" class="gold-gradient-bg text-obsidian font-bold px-5 py-2 rounded-xl text-xs cursor-pointer">
-          Entendi
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== JAVASCRIPT PRINCIPAL ==================== -->
-  <script>
-    const USERS = {
-      'josivaldo fonseca': { pass: 'Fonseca2027', role: 'admin', label: 'Josivaldo Fonseca' },
-      'josivaldo': { pass: 'Fonseca2027', role: 'admin', label: 'Josivaldo Fonseca' },
-      'crislayne fonseca': { pass: 'Fonseca2027', role: 'financeiro', label: 'Crislayne Fonseca' },
-      'crislayne': { pass: 'Fonseca2027', role: 'financeiro', label: 'Crislayne Fonseca' }
-    };
-
-    const STORAGE_KEY = 'fonseca_erp_mei_clients_v3';
-    const YEARS_STORAGE_KEY = 'fonseca_erp_mei_years_v3';
-    const MAT_STORAGE_KEY = 'fonseca_erp_maternidade_v1';
-    const SESSION_KEY = 'fonseca_erp_session_user_v1';
-
-    const DEFAULT_YEARS = ['2024', '2025', '2026', '2027'];
-
-    const INITIAL_CLIENTS = [
-      {
-        id: 'cli-1-2024',
-        nome: 'Gilvania Maria da Silva',
-        cnpj: '20.192.733/0001-82',
-        senhaGov: '',
-        fone: '81 9122-8480',
-        anoRef: '2024',
-        status: 'Entregue ao Cliente',
-        valor: 140,
-        parcelas: 1,
-        p1Paid: true,
-        p2Paid: false,
-        statusFinanceiro: 'Pago',
-        observacoes: 'Referente ao pacote 2024 e 2025 (R$ 280,00 total)'
-      },
-      {
-        id: 'cli-1-2025',
-        nome: 'Gilvania Maria da Silva',
-        cnpj: '20.192.733/0001-82',
-        senhaGov: '',
-        fone: '81 9122-8480',
-        anoRef: '2025',
-        status: 'Entregue ao Cliente',
-        valor: 140,
-        parcelas: 1,
-        p1Paid: true,
-        p2Paid: false,
-        statusFinanceiro: 'Pago',
-        observacoes: 'Referente ao pacote 2024 e 2025 (R$ 280,00 total)'
-      },
-      {
-        id: 'cli-2-2025',
-        nome: 'Iracema',
-        cnpj: '',
-        senhaGov: '',
-        fone: '81 7316-8400',
-        anoRef: '2025',
-        status: 'Pendente',
-        valor: 100,
-        parcelas: 1,
-        p1Paid: true,
-        p2Paid: false,
-        statusFinanceiro: 'Pago',
-        observacoes: 'Retificar na Pessoa Fisica e Declarar no mei ano 2025'
-      },
-      {
-        id: 'cli-3-base',
-        nome: 'Nilson Ribeiro (Pirulito)',
-        cnpj: '54.305.699/0001-27',
-        senhaGov: '',
-        fone: '81 9380-2787',
-        anoRef: '-',
-        status: 'Pendente',
-        valor: 0,
-        parcelas: 1,
-        p1Paid: false,
-        p2Paid: false,
-        statusFinanceiro: 'Pendente',
-        observacoes: ''
-      },
-      {
-        id: 'cli-4-base',
-        nome: 'Edmilson Antonio fragoso',
-        cnpj: '70.285.729/0001-37',
-        senhaGov: '',
-        fone: '81 99496-1927',
-        anoRef: '-',
-        status: 'Pendente',
-        valor: 0,
-        parcelas: 1,
-        p1Paid: false,
-        p2Paid: false,
-        statusFinanceiro: 'Pendente',
-        observacoes: ''
-      }
-    ];
-
-    const INITIAL_MATERNIDADE = [
-      {
-        id: 'mat-1',
-        nome: 'Adriana Da Silva Santos',
-        cpf: '026.777.585-71',
-        senhaGov: 'Adriana026@',
-        fone: '81 98717-3258',
-        dataParto: 'Setembro/Outubro',
-        tipoContribuicao: 'Facultativo',
-        inssPg: 'Sim',
-        guiaRecolhida: 'Sim',
-        status: 'Concedido/Aprovado',
-        protocolo: '8255634532563',
-        liberado: 'Sim',
-        sexo: 'F',
-        valor: 0,
-        parcelas: 2,
-        p1Paid: false,
-        p2Paid: false,
-        statusFinanceiro: 'Pendente',
-        observacoes: ''
-      },
-      {
-        id: 'mat-2',
-        nome: 'Nadja Nunes de França',
-        cpf: '719.887.924-10',
-        senhaGov: 'D3n7894@',
-        fone: '81 98987-1107',
-        dataParto: '09/12/2026',
-        tipoContribuicao: 'Facultativo',
-        inssPg: 'Sim',
-        guiaRecolhida: 'Sim',
-        status: 'Aguardando Registro de Nascimento',
-        protocolo: '',
-        liberado: '',
-        sexo: 'M',
-        valor: 0,
-        parcelas: 2,
-        p1Paid: false,
-        p2Paid: false,
-        statusFinanceiro: 'Pendente',
-        observacoes: ''
-      },
-      {
-        id: 'mat-3',
-        nome: 'Joycemara Maria Lima da Silva',
-        cpf: '170.709.924-32',
-        senhaGov: 'Riacho@10',
-        fone: '81 9399-3416 / 81 9148-1875',
-        dataParto: '27/05/2027',
-        tipoContribuicao: 'CLT / Período da Graça',
-        inssPg: '',
-        guiaRecolhida: '',
-        status: 'Aguardando Registro de Nascimento',
-        protocolo: '',
-        liberado: '',
-        sexo: '',
-        valor: 0,
-        parcelas: 2,
-        p1Paid: false,
-        p2Paid: false,
-        statusFinanceiro: 'Pendente',
-        observacoes: ''
-      }
-    ];
-
-    let clients = [];
-    let maternidadeRecords = [];
-    let availableYears = [...DEFAULT_YEARS];
-    let selectedYearFilter = 'ALL';
-    let currentStatusFilter = 'ALL';
-    let currentMatStatusFilter = 'ALL';
-    let revealedPasswords = {};
-    let deleteContext = null;
-
-    function normalizeFinancialRecord(item) {
-      const valor = Number(item.valor) || 0;
-      const parcelas = Number(item.parcelas) === 2 ? 2 : 1;
-      let p1Paid = !!item.p1Paid;
-      let p2Paid = !!item.p2Paid;
-      let statusFinanceiro = item.statusFinanceiro || 'Pendente';
-
-      if (statusFinanceiro === 'Pago' && !p1Paid && !p2Paid) {
-        p1Paid = true;
-        if (parcelas === 2) p2Paid = true;
-      } else if (statusFinanceiro === 'Parcial' && !p1Paid && !p2Paid) {
-        p1Paid = true;
-      }
-
-      statusFinanceiro = computeFinanceStatus(statusFinanceiro, parcelas, p1Paid, p2Paid);
-
-      return {
-        ...item,
-        valor,
-        parcelas,
-        p1Paid,
-        p2Paid,
-        statusFinanceiro
-      };
-    }
-
-    function computeFinanceStatus(currentStatus, parcelas, p1Paid, p2Paid) {
-      if (currentStatus === 'Isento') return 'Isento';
-      if (parcelas === 2) {
-        if (p1Paid && p2Paid) return 'Pago';
-        if (p1Paid || p2Paid) return 'Parcial';
-        return 'Pendente';
-      }
-      return p1Paid || currentStatus === 'Pago' ? 'Pago' : 'Pendente';
-    }
-
-    function getRecordFinancialBreakdown(rec) {
-      const total = Number(rec.valor) || 0;
-      if (rec.statusFinanceiro === 'Isento' || total <= 0) {
-        return { total, paid: 0, pending: 0 };
-      }
-      if (Number(rec.parcelas) === 2) {
-        const half = total / 2;
-        const paidCount = (rec.p1Paid ? 1 : 0) + (rec.p2Paid ? 1 : 0);
-        const paid = half * paidCount;
-        return { total, paid, pending: Math.max(0, total - paid) };
-      }
-      const isPaid = !!(rec.p1Paid || rec.statusFinanceiro === 'Pago');
-      return {
-        total,
-        paid: isPaid ? total : 0,
-        pending: isPaid ? 0 : total
-      };
-    }
-
-    function initApp() {
-      loadAllFromStorage();
-      updateCurrentDate();
-      bindEvents();
-      renderYearTabs();
-      updateFilterButtonsUI();
-      updateMatFilterButtonsUI();
-      checkSession();
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
-    }
-
-    function updateCurrentDate() {
-      const now = new Date();
-      const formatted = now.toLocaleDateString('pt-BR', {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      });
-      const el = document.getElementById('currentDateDisplay');
-      if (el) el.textContent = formatted;
-    }
-
-    function loadAllFromStorage() {
-      try {
-        const savedYears = localStorage.getItem(YEARS_STORAGE_KEY);
-        if (savedYears) {
-          const parsedYears = JSON.parse(savedYears);
-          if (Array.isArray(parsedYears) && parsedYears.length > 0) {
-            availableYears = parsedYears;
-          }
-        }
-      } catch (e) {
-        availableYears = [...DEFAULT_YEARS];
-      }
-
-      try {
-        const savedClients = localStorage.getItem(STORAGE_KEY);
-        if (savedClients) {
-          const parsedClients = JSON.parse(savedClients);
-          clients = Array.isArray(parsedClients)
-            ? parsedClients.map(normalizeFinancialRecord)
-            : JSON.parse(JSON.stringify(INITIAL_CLIENTS)).map(normalizeFinancialRecord);
-        } else {
-          clients = JSON.parse(JSON.stringify(INITIAL_CLIENTS)).map(normalizeFinancialRecord);
-        }
-      } catch (e) {
-        clients = JSON.parse(JSON.stringify(INITIAL_CLIENTS)).map(normalizeFinancialRecord);
-      }
-
-      try {
-        const savedMat = localStorage.getItem(MAT_STORAGE_KEY);
-        if (savedMat) {
-          const parsedMat = JSON.parse(savedMat);
-          maternidadeRecords = Array.isArray(parsedMat)
-            ? parsedMat.map(normalizeFinancialRecord)
-            : JSON.parse(JSON.stringify(INITIAL_MATERNIDADE)).map(normalizeFinancialRecord);
-        } else {
-          maternidadeRecords = JSON.parse(JSON.stringify(INITIAL_MATERNIDADE)).map(normalizeFinancialRecord);
-        }
-      } catch (e) {
-        maternidadeRecords = JSON.parse(JSON.stringify(INITIAL_MATERNIDADE)).map(normalizeFinancialRecord);
-      }
-
-      saveAllToStorage();
-    }
-
-    function saveAllToStorage() {
-      availableYears.sort((a, b) => Number(a) - Number(b));
-      try {
-        localStorage.setItem(YEARS_STORAGE_KEY, JSON.stringify(availableYears));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
-        localStorage.setItem(MAT_STORAGE_KEY, JSON.stringify(maternidadeRecords));
-      } catch (e) {
-        console.warn('Aviso de armazenamento local:', e);
-      }
-    }
-
-    function resetInitialData() {
-      availableYears = [...DEFAULT_YEARS];
-      clients = JSON.parse(JSON.stringify(INITIAL_CLIENTS)).map(normalizeFinancialRecord);
-      maternidadeRecords = JSON.parse(JSON.stringify(INITIAL_MATERNIDADE)).map(normalizeFinancialRecord);
-      selectedYearFilter = 'ALL';
-      saveAllToStorage();
-      refreshAllViews();
-      showToast('Dados originais restaurados.', 'info');
-    }
-
-    function refreshAllViews() {
-      renderYearTabs();
-      renderClients();
-      renderMaternidade();
-      renderFinanceiro();
-    }
-
-    // ==================== LOGIN E BOTÃO DE MOSTRAR SENHA ====================
-    function toggleLoginPassVisibility(event) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      const input = document.getElementById('loginPass');
-      const icon = document.getElementById('loginPassEyeIcon');
-      if (!input) return;
-
-      const isCurrentlyHidden = input.getAttribute('type') === 'password' || input.type === 'password';
-      const nextType = isCurrentlyHidden ? 'text' : 'password';
-
-      try {
-        input.type = nextType;
-      } catch (e) {
-        input.setAttribute('type', nextType);
-      }
-
-      if (icon) {
-        icon.className = isCurrentlyHidden ? 'fa-solid fa-eye-slash text-sm pointer-events-none' : 'fa-solid fa-eye text-sm pointer-events-none';
-      }
-    }
-
-    function fillQuickLogin(profile) {
-      const userEl = document.getElementById('loginUser');
-      const passEl = document.getElementById('loginPass');
-      const errEl = document.getElementById('loginError');
-
-      if (profile === 'financeiro') {
-        if (userEl) userEl.value = 'Crislayne Fonseca';
-        if (passEl) passEl.value = 'Fonseca2027';
-      } else {
-        if (userEl) userEl.value = 'Josivaldo Fonseca';
-        if (passEl) passEl.value = 'Fonseca2027';
-      }
-      if (errEl) errEl.classList.add('hidden');
-    }
-
-    function resolveUser(rawUser) {
-      const cleaned = String(rawUser || '')
-        .trim()
-        .replace(/\s+/g, ' ')
-        .toLowerCase();
-
-      if (USERS[cleaned]) return USERS[cleaned];
-
-      // Tolera um "s" final acidental apenas para Josivaldo Fonseca / Crislayne Fonseca
-      const withoutTrailingS = cleaned.endsWith('s') ? cleaned.slice(0, -1) : cleaned;
-      if (USERS[withoutTrailingS]) return USERS[withoutTrailingS];
-
-      return null;
-    }
-
-    function handleLoginSubmit(event) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-
-      const userInput = document.getElementById('loginUser')?.value || '';
-      const passInput = (document.getElementById('loginPass')?.value || '').trim();
-      const errorBox = document.getElementById('loginError');
-      const errorText = document.getElementById('loginErrorText');
-
-      const userObj = resolveUser(userInput);
-
-      if (userObj && passInput === userObj.pass) {
-        try {
-          sessionStorage.setItem(SESSION_KEY, userObj.label);
-        } catch (err) {}
-        if (errorBox) errorBox.classList.add('hidden');
-        enterApp(userObj);
-        showToast(`Bem-vindo(a), ${userObj.label}!`, 'success');
-      } else {
-        if (errorBox) errorBox.classList.remove('hidden');
-        if (errorText) {
-          errorText.textContent = 'Usuário ou senha inválidos. Use Josivaldo Fonseca ou Crislayne Fonseca com a senha Fonseca2027.';
-        }
-      }
-
-      return false;
-    }
-
-    function bindEvents() {
-      const loginForm = document.getElementById('loginForm');
-      if (loginForm && !loginForm.dataset.bound) {
-        loginForm.dataset.bound = '1';
-        loginForm.addEventListener('submit', handleLoginSubmit);
-      }
-
-      const toggleBtn = document.getElementById('toggleLoginPass');
-      if (toggleBtn && !toggleBtn.dataset.bound) {
-        toggleBtn.dataset.bound = '1';
-        toggleBtn.addEventListener('click', toggleLoginPassVisibility);
-      }
-
-      const newYearForm = document.getElementById('newYearForm');
-      if (newYearForm && !newYearForm.dataset.bound) {
-        newYearForm.dataset.bound = '1';
-        newYearForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const val = String(document.getElementById('newYearInput').value).trim();
-          if (!val || val.length !== 4) return;
-          if (!availableYears.includes(val)) {
-            availableYears.push(val);
-            saveAllToStorage();
-          }
-          selectedYearFilter = val;
-          renderYearTabs();
-          renderClients();
-          closeNewYearModal();
-          showToast(`Ano ${val} adicionado!`, 'success');
-        });
-      }
-
-      const cloneYearForm = document.getElementById('cloneYearForm');
-      if (cloneYearForm && !cloneYearForm.dataset.bound) {
-        cloneYearForm.dataset.bound = '1';
-        cloneYearForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const sourceId = document.getElementById('cloneSourceClientId').value;
-          const targetYear = document.getElementById('cloneTargetYear').value;
-          const targetValor = parseFloat(document.getElementById('cloneTargetValor').value) || 0;
-          const targetFinance = document.getElementById('cloneTargetFinance').value;
-
-          const source = clients.find((c) => c.id === sourceId);
-          if (!source) return;
-
-          const clonedEntry = normalizeFinancialRecord({
-            id: `cli-${Date.now()}`,
-            nome: source.nome,
-            cnpj: source.cnpj,
-            senhaGov: source.senhaGov,
-            fone: source.fone,
-            anoRef: targetYear,
-            status: 'Pendente',
-            valor: targetValor,
-            parcelas: 1,
-            p1Paid: targetFinance === 'Pago',
-            p2Paid: false,
-            statusFinanceiro: targetFinance,
-            observacoes: ''
-          });
-
-          clients.unshift(clonedEntry);
-          saveAllToStorage();
-          selectedYearFilter = targetYear;
-          refreshAllViews();
-          closeCloneYearModal();
-          showToast(`${source.nome} lançado no exercício ${targetYear}!`, 'success');
-        });
-      }
-
-      const clientForm = document.getElementById('clientForm');
-      if (clientForm && !clientForm.dataset.bound) {
-        clientForm.dataset.bound = '1';
-        clientForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const id = document.getElementById('clientId').value;
-          const nome = document.getElementById('fieldNome').value.trim();
-          if (!nome) return;
-
-          const anoRaw = document.getElementById('fieldAnoRef').value.trim();
-          if (/^\d{4}$/.test(anoRaw) && !availableYears.includes(anoRaw)) {
-            availableYears.push(anoRaw);
-          }
-
-          const parcelas = Number(document.getElementById('fieldMeiParcelas').value) === 2 ? 2 : 1;
-          const p1Paid = document.getElementById('fieldMeiP1').checked;
-          const p2Paid = parcelas === 2 ? document.getElementById('fieldMeiP2').checked : false;
-          const rawStatusFin = document.getElementById('fieldStatusFinanceiro').value;
-
-          const payload = normalizeFinancialRecord({
-            id: id || `cli-${Date.now()}`,
-            nome,
-            cnpj: document.getElementById('fieldCnpj').value.trim(),
-            fone: document.getElementById('fieldFone').value.trim(),
-            senhaGov: document.getElementById('fieldSenhaGov').value.trim(),
-            status: document.getElementById('fieldStatus').value,
-            anoRef: anoRaw || '-',
-            valor: parseFloat(document.getElementById('fieldValor').value) || 0,
-            parcelas,
-            p1Paid,
-            p2Paid,
-            statusFinanceiro: computeFinanceStatus(rawStatusFin, parcelas, p1Paid, p2Paid),
-            observacoes: document.getElementById('fieldObservacoes').value.trim()
-          });
-
-          if (id) {
-            const index = clients.findIndex((c) => c.id === id);
-            if (index !== -1) clients[index] = payload;
-            showToast('Ficha MEI atualizada!', 'success');
-          } else {
-            clients.unshift(payload);
-            showToast('Novo cliente MEI adicionado!', 'success');
-          }
-
-          saveAllToStorage();
-          refreshAllViews();
-          closeClientModal();
-        });
-      }
-
-      const matForm = document.getElementById('matForm');
-      if (matForm && !matForm.dataset.bound) {
-        matForm.dataset.bound = '1';
-        matForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const id = document.getElementById('matId').value;
-          const nome = document.getElementById('matNome').value.trim();
-          if (!nome) return;
-
-          const parcelas = Number(document.getElementById('matParcelas').value) === 2 ? 2 : 1;
-          const p1Paid = document.getElementById('matP1').checked;
-          const p2Paid = parcelas === 2 ? document.getElementById('matP2').checked : false;
-          const rawStatusFin = document.getElementById('matStatusFinanceiro').value;
-
-          const payload = normalizeFinancialRecord({
-            id: id || `mat-${Date.now()}`,
-            nome,
-            cpf: document.getElementById('matCpf').value.trim(),
-            senhaGov: document.getElementById('matSenhaGov').value.trim(),
-            fone: document.getElementById('matFone').value.trim(),
-            dataParto: document.getElementById('matDataParto').value.trim(),
-            tipoContribuicao: document.getElementById('matTipoContrib').value,
-            inssPg: document.getElementById('matInssPg').value,
-            guiaRecolhida: document.getElementById('matGuiaRecolhida').value,
-            status: document.getElementById('matStatus').value,
-            protocolo: document.getElementById('matProtocolo').value.trim(),
-            liberado: document.getElementById('matLiberado').value,
-            sexo: document.getElementById('matSexo').value,
-            valor: parseFloat(document.getElementById('matValor').value) || 0,
-            parcelas,
-            p1Paid,
-            p2Paid,
-            statusFinanceiro: computeFinanceStatus(rawStatusFin, parcelas, p1Paid, p2Paid),
-            observacoes: document.getElementById('matObservacoes').value.trim()
-          });
-
-          if (id) {
-            const idx = maternidadeRecords.findIndex((m) => m.id === id);
-            if (idx !== -1) maternidadeRecords[idx] = payload;
-            showToast('Processo de Salário-Maternidade atualizado!', 'success');
-          } else {
-            maternidadeRecords.unshift(payload);
-            showToast('Novo Salário-Maternidade cadastrado!', 'success');
-          }
-
-          saveAllToStorage();
-          refreshAllViews();
-          closeMatModal();
-        });
-      }
-
-      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-      if (confirmDeleteBtn && !confirmDeleteBtn.dataset.bound) {
-        confirmDeleteBtn.dataset.bound = '1';
-        confirmDeleteBtn.addEventListener('click', () => {
-          if (!deleteContext) return;
-          if (deleteContext.module === 'mei') {
-            clients = clients.filter((c) => c.id !== deleteContext.id);
-          } else {
-            maternidadeRecords = maternidadeRecords.filter((m) => m.id !== deleteContext.id);
-          }
-          saveAllToStorage();
-          refreshAllViews();
-          closeDeleteModal();
-          showToast('Registro removido.', 'info');
-        });
-      }
-    }
-
-    function checkSession() {
-      try {
-        const savedUser = sessionStorage.getItem(SESSION_KEY);
-        if (savedUser) {
-          const found = Object.values(USERS).find((u) => u.label === savedUser);
-          if (found) enterApp(found);
-        }
-      } catch (e) {}
-    }
-
-    function enterApp(userObj) {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appShell').classList.remove('hidden');
-      const nameSpan = document.getElementById('loggedUserName');
-      if (nameSpan) nameSpan.textContent = userObj.label;
-
-      if (userObj.role === 'financeiro') {
-        navigateTo('financeiro');
-      } else {
-        navigateTo('hub');
-      }
-      refreshAllViews();
-    }
-
-    function logout() {
-      try {
-        sessionStorage.removeItem(SESSION_KEY);
-      } catch (e) {}
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-      const passEl = document.getElementById('loginPass');
-      if (passEl) {
-        passEl.type = 'password';
-        passEl.value = '';
-      }
-      const eyeIcon = document.getElementById('loginPassEyeIcon');
-      if (eyeIcon) eyeIcon.className = 'fa-solid fa-eye text-sm pointer-events-none';
-      showToast('Sessão encerrada com segurança.', 'info');
-    }
-
-    // ==================== NAVEGAÇÃO ====================
-    function navigateTo(screen) {
-      const screens = {
-        hub: document.getElementById('hubScreen'),
-        mei: document.getElementById('meiScreen'),
-        maternidade: document.getElementById('maternidadeScreen'),
-        financeiro: document.getElementById('financeiroScreen')
-      };
-
-      Object.values(screens).forEach((el) => {
-        if (el) el.classList.add('hidden');
-      });
-
-      if (screens[screen]) {
-        screens[screen].classList.remove('hidden');
-      }
-
-      if (screen === 'mei') {
-        renderYearTabs();
-        renderClients();
-      } else if (screen === 'maternidade') {
-        renderMaternidade();
-      } else if (screen === 'financeiro') {
-        renderFinanceiro();
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ==================== MÓDULO MEI ====================
-    function renderYearTabs() {
-      const container = document.getElementById('yearTabsContainer');
-      if (!container) return;
-
-      const allCount = clients.length;
-      let html = `
-        <button
-          onclick="selectYearFilter('ALL')"
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-            selectedYearFilter === 'ALL'
-              ? 'gold-gradient-bg text-obsidian shadow-md'
-              : 'bg-obsidian text-gray-300 border border-neutral-800 hover:border-gold/50'
-          }"
-        >
-          <span>Todos os Anos</span>
-          <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
-            selectedYearFilter === 'ALL' ? 'bg-black/20 text-obsidian font-bold' : 'bg-neutral-900 text-gray-400'
-          }">${allCount}</span>
-        </button>
-      `;
-
-      availableYears.forEach((yr) => {
-        const countForYear = clients.filter((c) => matchesYear(c, yr)).length;
-        const isSelected = selectedYearFilter === yr;
-
-        html += `
-          <button
-            onclick="selectYearFilter('${yr}')"
-            class="px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-              isSelected
-                ? 'gold-gradient-bg text-obsidian shadow-md'
-                : 'bg-obsidian text-gray-300 border border-neutral-800 hover:border-gold/50'
-            }"
-          >
-            <span>${yr}</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
-              isSelected ? 'bg-black/20 text-obsidian font-bold' : 'bg-neutral-900 text-gray-400'
-            }">${countForYear}</span>
-          </button>
-        `;
-      });
-
-      html += `
-        <button
-          onclick="openNewYearModal()"
-          class="px-3 py-2 rounded-xl text-xs font-medium bg-obsidian hover:bg-gold/15 text-gold border border-dashed border-gold/40 transition cursor-pointer flex items-center gap-1"
-        >
-          <i class="fa-solid fa-plus text-[10px]"></i>
-          <span>Ano</span>
-        </button>
-      `;
-
-      container.innerHTML = html;
-
-      const badge = document.getElementById('activeYearBadge');
-      if (badge) {
-        badge.textContent = selectedYearFilter === 'ALL' ? 'Todos os Anos' : `Exercício ${selectedYearFilter}`;
-      }
-    }
-
-    function selectYearFilter(year) {
-      selectedYearFilter = year;
-      renderYearTabs();
-      renderClients();
-    }
-
-    function matchesYear(client, year) {
-      if (year === 'ALL') return true;
-      return String(client.anoRef || '').includes(String(year));
-    }
-
-    function openNewYearModal() {
-      const maxYear = Math.max(...availableYears.map(Number), 2027);
-      document.getElementById('newYearInput').value = maxYear + 1;
-      const modal = document.getElementById('newYearModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeNewYearModal() {
-      const modal = document.getElementById('newYearModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function setTextIfExists(id, value) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = value;
-    }
-
-    function updateMeiStats() {
-      const yearScopedClients = clients.filter((c) => matchesYear(c, selectedYearFilter));
-      const total = yearScopedClients.length;
-      const done = yearScopedClients.filter(
-        (c) => c.status === 'Entregue ao Cliente' || c.status === 'Declarado'
-      ).length;
-      const pending = total - done;
-
-      let paidAmount = 0;
-      let unpaidAmount = 0;
-      yearScopedClients.forEach((c) => {
-        const bd = getRecordFinancialBreakdown(c);
-        paidAmount += bd.paid;
-        unpaidAmount += bd.pending;
-      });
-
-      const suffix = selectedYearFilter === 'ALL' ? '(Geral)' : `(${selectedYearFilter})`;
-      setTextIfExists('kpiLabelClients', `Clientes MEI ${suffix}`);
-      setTextIfExists('kpiLabelDone', `DASN Entregues ${suffix}`);
-      setTextIfExists('kpiLabelPending', `Declarações Pendentes ${suffix}`);
-      setTextIfExists('kpiLabelRevenue', `Recebido MEI ${suffix}`);
-
-      setTextIfExists('meiStatTotal', total);
-      setTextIfExists('meiStatDone', done);
-      setTextIfExists('meiStatPending', pending);
-      setTextIfExists('meiStatPaid', formatCurrency(paidAmount));
-      setTextIfExists('meiStatUnpaid', `A receber: ${formatCurrency(unpaidAmount)}`);
-    }
-
-    function setStatusFilter(status) {
-      currentStatusFilter = status;
-      updateFilterButtonsUI();
-      renderClients();
-    }
-
-    function updateFilterButtonsUI() {
-      document.querySelectorAll('.status-filter-btn').forEach((btn) => {
-        const isMatch = btn.getAttribute('data-status-btn') === currentStatusFilter;
-        btn.className = isMatch
-          ? 'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-gold text-obsidian shadow'
-          : 'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-obsidian text-gray-400 border border-neutral-800 hover:border-gold/40 hover:text-gray-200';
-      });
-    }
-
-    function renderClients() {
-      updateMeiStats();
-
-      const tbody = document.getElementById('clientsTableBody');
-      const emptyState = document.getElementById('emptyState');
-      const searchTerm = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const financeFilter = document.getElementById('financeFilter').value;
-
-      const filtered = clients.filter((c) => {
-        const matchesYr = matchesYear(c, selectedYearFilter);
-        const matchesSearch =
-          c.nome.toLowerCase().includes(searchTerm) ||
-          (c.cnpj && c.cnpj.toLowerCase().includes(searchTerm)) ||
-          (c.fone && c.fone.toLowerCase().includes(searchTerm)) ||
-          (c.observacoes && c.observacoes.toLowerCase().includes(searchTerm));
-        const matchesStatus = currentStatusFilter === 'ALL' || c.status === currentStatusFilter;
-        const matchesFinance = financeFilter === 'ALL' || c.statusFinanceiro === financeFilter;
-        return matchesYr && matchesSearch && matchesStatus && matchesFinance;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      tbody.innerHTML = filtered
-        .map((c) => {
-          const isRevealed = !!revealedPasswords[c.id];
-          const waLinksHtml = renderWhatsAppPhones(
-            c.fone,
-            `Olá ${c.nome}, aqui é da Fonseca Consultoria Administrativa! Estamos entrando em contato sobre a sua Declaração Anual do MEI (DASN-SIMEI${c.anoRef && c.anoRef !== '-' ? ' - Ano ' + c.anoRef : ''}).`
-          );
-
-          const statusStyle = getDeclarationBadgeStyle(c.status);
-          const financeStyle = getFinanceBadgeStyle(c.statusFinanceiro);
-
-          return `
-            <tr class="hover:bg-graphite/60 transition group">
-              <td class="py-4 px-4 align-top">
-                <div class="font-semibold text-white text-sm">${escapeHTML(c.nome)}</div>
-                <div class="text-xs text-gray-400 font-mono mt-0.5">
-                  ${c.cnpj ? escapeHTML(c.cnpj) : '<span class="text-neutral-600 italic">CNPJ não informado</span>'}
-                </div>
-              </td>
-
-              <td class="py-4 px-4 align-top whitespace-nowrap">
-                ${
-                  c.senhaGov
-                    ? `<div class="inline-flex items-center gap-1.5 bg-obsidian border border-neutral-800 rounded-lg px-2.5 py-1 text-xs">
-                        <span class="font-mono text-gray-200">${isRevealed ? escapeHTML(c.senhaGov) : '••••••••'}</span>
-                        <button onclick="toggleRowPassword('${c.id}')" title="Mostrar/Ocultar" class="text-gray-400 hover:text-gold ml-1 cursor-pointer">
-                          <i class="fa-solid ${isRevealed ? 'fa-eye-slash' : 'fa-eye'}"></i>
-                        </button>
-                        <button onclick="copyText('${escapeAttr(c.senhaGov)}', 'Senha Gov.br copiada!')" title="Copiar senha" class="text-gray-400 hover:text-gold ml-1 cursor-pointer">
-                          <i class="fa-regular fa-copy"></i>
-                        </button>
-                      </div>`
-                    : `<button onclick="openClientModal('${c.id}')" class="text-xs text-neutral-500 hover:text-gold underline decoration-dotted cursor-pointer">
-                        + Cadastrar senha
-                      </button>`
-                }
-              </td>
-
-              <td class="py-4 px-4 align-top whitespace-nowrap">${waLinksHtml}</td>
-
-              <td class="py-4 px-4 align-top whitespace-nowrap">
-                <span class="inline-block bg-obsidian border border-neutral-800 text-gold-light text-xs font-semibold px-2.5 py-1 rounded-lg">
-                  ${c.anoRef && c.anoRef !== '-' ? escapeHTML(c.anoRef) : 'A definir'}
-                </span>
-              </td>
-
-              <td class="py-4 px-4 align-top whitespace-nowrap">
-                <select
-                  onchange="quickUpdateStatus('${c.id}', this.value)"
-                  class="text-xs font-semibold rounded-lg px-2.5 py-1.5 border cursor-pointer focus:outline-none transition ${statusStyle}"
-                >
-                  <option value="Pendente" class="bg-charcoal text-amber-300" ${c.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
-                  <option value="Em Análise" class="bg-charcoal text-sky-300" ${c.status === 'Em Análise' ? 'selected' : ''}>Em Análise</option>
-                  <option value="Declarado" class="bg-charcoal text-teal-300" ${c.status === 'Declarado' ? 'selected' : ''}>Declarado</option>
-                  <option value="Entregue ao Cliente" class="bg-charcoal text-emerald-300" ${c.status === 'Entregue ao Cliente' ? 'selected' : ''}>Entregue ao Cliente</option>
-                </select>
-              </td>
-
-              <td class="py-4 px-4 align-top whitespace-nowrap font-semibold text-sm text-gray-200">
-                ${Number(c.valor) > 0 ? formatCurrency(Number(c.valor)) : '<span class="text-neutral-500 font-normal">R$ 0,00</span>'}
-              </td>
-
-              <td class="py-4 px-4 align-top whitespace-nowrap">
-                <div class="flex flex-col gap-1.5">
-                  <select
-                    onchange="quickUpdateFinance('mei', '${c.id}', this.value)"
-                    class="text-xs font-semibold rounded-lg px-2.5 py-1 border cursor-pointer focus:outline-none transition ${financeStyle}"
-                  >
-                    <option value="Pago" class="bg-charcoal text-emerald-300" ${c.statusFinanceiro === 'Pago' ? 'selected' : ''}>Pago</option>
-                    <option value="Parcial" class="bg-charcoal text-amber-300" ${c.statusFinanceiro === 'Parcial' ? 'selected' : ''}>Parcial (1ª Paga)</option>
-                    <option value="Pendente" class="bg-charcoal text-rose-300" ${c.statusFinanceiro === 'Pendente' ? 'selected' : ''}>Pendente</option>
-                    <option value="Isento" class="bg-charcoal text-gray-300" ${c.statusFinanceiro === 'Isento' ? 'selected' : ''}>Isento</option>
-                  </select>
-                  ${renderInstallmentPills('mei', c)}
-                </div>
-              </td>
-
-              <td class="py-4 px-4 align-top max-w-[210px]">
-                ${
-                  c.observacoes
-                    ? `<p class="text-xs text-amber-200/90 bg-amber-950/30 border border-amber-800/40 rounded-lg p-2 leading-snug">${escapeHTML(c.observacoes)}</p>`
-                    : '<span class="text-xs text-neutral-600">—</span>'
-                }
-              </td>
-
-              <td class="py-4 px-4 align-top whitespace-nowrap text-right">
-                <div class="inline-flex items-center gap-1.5">
-                  <button
-                    onclick="openCloneYearModal('${c.id}')"
-                    title="Lançar em outro ano"
-                    class="p-2 rounded-lg bg-obsidian hover:bg-gold/20 text-gold/80 hover:text-gold border border-neutral-800 transition cursor-pointer"
-                  >
-                    <i class="fa-solid fa-copy text-xs"></i>
-                  </button>
-                  <button
-                    onclick="openClientModal('${c.id}')"
-                    title="Editar ficha"
-                    class="p-2 rounded-lg bg-obsidian hover:bg-gold/20 text-gray-300 hover:text-gold border border-neutral-800 transition cursor-pointer"
-                  >
-                    <i class="fa-solid fa-pen-to-square text-xs"></i>
-                  </button>
-                  <button
-                    onclick="openDeleteModal('mei', '${c.id}')"
-                    title="Excluir registro"
-                    class="p-2 rounded-lg bg-obsidian hover:bg-red-950/70 text-gray-400 hover:text-red-400 border border-neutral-800 transition cursor-pointer"
-                  >
-                    <i class="fa-solid fa-trash-can text-xs"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    function renderInstallmentPills(moduleName, rec) {
-      if (rec.statusFinanceiro === 'Isento' || Number(rec.valor) <= 0) return '';
-      if (Number(rec.parcelas) === 2) {
-        return `
-          <div class="flex items-center gap-1">
-            <button
-              type="button"
-              onclick="toggleInstallment('${moduleName}', '${rec.id}', 1)"
-              class="px-2 py-0.5 rounded text-[10px] font-bold border transition cursor-pointer ${
-                rec.p1Paid
-                  ? 'bg-emerald-950/90 text-emerald-300 border-emerald-600/60'
-                  : 'bg-obsidian text-gray-400 border-neutral-700 hover:border-gold'
-              }"
-            >
-              1ª ${rec.p1Paid ? '✓' : 'Pendente'}
-            </button>
-            <button
-              type="button"
-              onclick="toggleInstallment('${moduleName}', '${rec.id}', 2)"
-              class="px-2 py-0.5 rounded text-[10px] font-bold border transition cursor-pointer ${
-                rec.p2Paid
-                  ? 'bg-emerald-950/90 text-emerald-300 border-emerald-600/60'
-                  : 'bg-obsidian text-gray-400 border-neutral-700 hover:border-gold'
-              }"
-            >
-              2ª ${rec.p2Paid ? '✓' : 'Pendente'}
-            </button>
-          </div>
-        `;
-      }
-      return '';
-    }
-
-    function toggleInstallment(moduleName, id, parcelaNum) {
-      const list = moduleName === 'mei' ? clients : maternidadeRecords;
-      const idx = list.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-
-      const rec = list[idx];
-      rec.parcelas = 2;
-      if (parcelaNum === 1) rec.p1Paid = !rec.p1Paid;
-      if (parcelaNum === 2) rec.p2Paid = !rec.p2Paid;
-      rec.statusFinanceiro = computeFinanceStatus(rec.statusFinanceiro, 2, rec.p1Paid, rec.p2Paid);
-
-      saveAllToStorage();
-      refreshAllViews();
-      showToast(
-        `${parcelaNum}ª parcela de ${rec.nome} marcada como ${
-          (parcelaNum === 1 ? rec.p1Paid : rec.p2Paid) ? 'PAGA (sincronizado com Financeiro)' : 'PENDENTE'
-        }.`,
-        'success'
-      );
-    }
-
-    function quickUpdateFinance(moduleName, id, newFinance) {
-      const list = moduleName === 'mei' ? clients : maternidadeRecords;
-      const idx = list.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-
-      const rec = list[idx];
-      rec.statusFinanceiro = newFinance;
-      if (newFinance === 'Pago') {
-        rec.p1Paid = true;
-        if (rec.parcelas === 2) rec.p2Paid = true;
-      } else if (newFinance === 'Parcial') {
-        rec.parcelas = 2;
-        rec.p1Paid = true;
-        rec.p2Paid = false;
-      } else if (newFinance === 'Pendente') {
-        rec.p1Paid = false;
-        rec.p2Paid = false;
-      }
-
-      saveAllToStorage();
-      refreshAllViews();
-      showToast(`Financeiro de ${rec.nome} atualizado para "${newFinance}" em todo o sistema.`, 'success');
-    }
-
-    function getDeclarationBadgeStyle(status) {
-      switch (status) {
-        case 'Entregue ao Cliente':
-          return 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
-        case 'Declarado':
-          return 'bg-teal-950/80 text-teal-300 border-teal-700/60';
-        case 'Em Análise':
-          return 'bg-sky-950/80 text-sky-300 border-sky-700/60';
-        default:
-          return 'bg-amber-950/80 text-amber-300 border-amber-700/60';
-      }
-    }
-
-    function getFinanceBadgeStyle(status) {
-      switch (status) {
-        case 'Pago':
-          return 'bg-emerald-950/70 text-emerald-300 border-emerald-700/50';
-        case 'Parcial':
-          return 'bg-amber-950/80 text-amber-300 border-amber-700/60';
-        case 'Isento':
-          return 'bg-neutral-800 text-gray-300 border-neutral-700';
-        default:
-          return 'bg-rose-950/70 text-rose-300 border-rose-700/50';
-      }
-    }
-
-    function toggleRowPassword(id) {
-      revealedPasswords[id] = !revealedPasswords[id];
-      renderClients();
-      renderMaternidade();
-    }
-
-    function quickUpdateStatus(id, newStatus) {
-      const idx = clients.findIndex((c) => c.id === id);
-      if (idx !== -1) {
-        clients[idx].status = newStatus;
-        saveAllToStorage();
-        renderYearTabs();
-        renderClients();
-        showToast(`Status atualizado para "${newStatus}".`, 'success');
-      }
-    }
-
-    function openCloneYearModal(sourceId) {
-      const source = clients.find((c) => c.id === sourceId);
-      if (!source) return;
-
-      document.getElementById('cloneSourceClientId').value = source.id;
-      document.getElementById('cloneClientName').textContent = source.nome;
-      document.getElementById('cloneTargetValor').value = source.valor || '';
-      document.getElementById('cloneTargetFinance').value = 'Pendente';
-
-      const select = document.getElementById('cloneTargetYear');
-      const suggestedYear =
-        selectedYearFilter !== 'ALL' && source.anoRef !== selectedYearFilter
-          ? selectedYearFilter
-          : availableYears.find((y) => y !== source.anoRef && Number(y) >= 2026) || availableYears[availableYears.length - 1];
-
-      select.innerHTML = availableYears
-        .map((yr) => `<option value="${yr}" ${yr === suggestedYear ? 'selected' : ''}>${yr}</option>`)
-        .join('');
-
-      const modal = document.getElementById('cloneYearModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCloneYearModal() {
-      const modal = document.getElementById('cloneYearModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderModalYearPills(currentVal) {
-      const container = document.getElementById('modalYearPills');
-      if (!container) return;
-
-      container.innerHTML = availableYears
-        .map((yr) => {
-          const isMatch = String(currentVal || '').includes(yr);
-          return `
-            <button
-              type="button"
-              onclick="selectModalYear('${yr}')"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                isMatch ? 'bg-gold text-obsidian border-gold' : 'bg-charcoal text-gray-300 border-neutral-700 hover:border-gold'
-              }"
-            >
-              ${yr}
-            </button>
-          `;
-        })
-        .join('');
-    }
-
-    function selectModalYear(yr) {
-      document.getElementById('fieldAnoRef').value = yr;
-      renderModalYearPills(yr);
-    }
-
-    function toggleMeiInstallmentsBox() {
-      const parcelas = Number(document.getElementById('fieldMeiParcelas').value);
-      const p2Wrap = document.getElementById('fieldMeiP2Wrap');
-      if (parcelas === 2) {
-        p2Wrap.classList.remove('hidden');
-      } else {
-        p2Wrap.classList.add('hidden');
-        document.getElementById('fieldMeiP2').checked = false;
-      }
-      updateMeiStatusFromChecks();
-    }
-
-    function updateMeiStatusFromChecks() {
-      const parcelas = Number(document.getElementById('fieldMeiParcelas').value);
-      const p1 = document.getElementById('fieldMeiP1').checked;
-      const p2 = document.getElementById('fieldMeiP2').checked;
-      const current = document.getElementById('fieldStatusFinanceiro').value;
-      if (current !== 'Isento') {
-        document.getElementById('fieldStatusFinanceiro').value = computeFinanceStatus(current, parcelas, p1, p2);
-      }
-    }
-
-    function syncMeiModalStatusChange() {
-      const st = document.getElementById('fieldStatusFinanceiro').value;
-      const parcelas = Number(document.getElementById('fieldMeiParcelas').value);
-      if (st === 'Pago') {
-        document.getElementById('fieldMeiP1').checked = true;
-        if (parcelas === 2) document.getElementById('fieldMeiP2').checked = true;
-      } else if (st === 'Parcial') {
-        document.getElementById('fieldMeiParcelas').value = '2';
-        document.getElementById('fieldMeiP2Wrap').classList.remove('hidden');
-        document.getElementById('fieldMeiP1').checked = true;
-        document.getElementById('fieldMeiP2').checked = false;
-      } else if (st === 'Pendente') {
-        document.getElementById('fieldMeiP1').checked = false;
-        document.getElementById('fieldMeiP2').checked = false;
-      }
-    }
-
-    function openClientModal(id = null) {
-      const modal = document.getElementById('clientModal');
-      const form = document.getElementById('clientForm');
-      form.reset();
-
-      if (id) {
-        const client = clients.find((c) => c.id === id);
-        if (!client) return;
-
-        document.getElementById('modalTitle').textContent = 'Editar Ficha MEI';
-        document.getElementById('clientId').value = client.id;
-        document.getElementById('fieldNome').value = client.nome || '';
-        document.getElementById('fieldCnpj').value = client.cnpj || '';
-        document.getElementById('fieldFone').value = client.fone || '';
-        document.getElementById('fieldSenhaGov').value = client.senhaGov || '';
-        document.getElementById('fieldStatus').value = client.status || 'Pendente';
-        const anoDisplay = client.anoRef === '-' ? '' : (client.anoRef || '');
-        document.getElementById('fieldAnoRef').value = anoDisplay;
-        document.getElementById('fieldValor').value = client.valor || '';
-        document.getElementById('fieldMeiParcelas').value = String(client.parcelas || 1);
-        document.getElementById('fieldMeiP1').checked = !!client.p1Paid;
-        document.getElementById('fieldMeiP2').checked = !!client.p2Paid;
-        document.getElementById('fieldStatusFinanceiro').value = client.statusFinanceiro || 'Pendente';
-        document.getElementById('fieldObservacoes').value = client.observacoes || '';
-        toggleMeiInstallmentsBox();
-        renderModalYearPills(anoDisplay);
-      } else {
-        document.getElementById('modalTitle').textContent = 'Novo Cliente MEI / DASN-SIMEI';
-        document.getElementById('clientId').value = '';
-        document.getElementById('fieldStatus').value = 'Pendente';
-        document.getElementById('fieldMeiParcelas').value = '1';
-        document.getElementById('fieldMeiP1').checked = false;
-        document.getElementById('fieldMeiP2').checked = false;
-        document.getElementById('fieldStatusFinanceiro').value = 'Pendente';
-        const defaultYr = selectedYearFilter !== 'ALL' ? selectedYearFilter : '';
-        document.getElementById('fieldAnoRef').value = defaultYr;
-        toggleMeiInstallmentsBox();
-        renderModalYearPills(defaultYr);
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeClientModal() {
-      const modal = document.getElementById('clientModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // ==================== MÓDULO SALÁRIO-MATERNIDADE ====================
-    function updateMatStats() {
-      const total = maternidadeRecords.length;
-      const done = maternidadeRecords.filter(
-        (m) => m.status === 'Concedido/Aprovado' || m.liberado === 'Sim'
-      ).length;
-      const pending = total - done;
-
-      let paid = 0;
-      let unpaid = 0;
-      maternidadeRecords.forEach((m) => {
-        const bd = getRecordFinancialBreakdown(m);
-        paid += bd.paid;
-        unpaid += bd.pending;
-      });
-
-      setTextIfExists('matStatTotal', total);
-      setTextIfExists('matStatDone', done);
-      setTextIfExists('matStatPending', pending);
-      setTextIfExists('matStatPaid', formatCurrency(paid));
-      setTextIfExists('matStatUnpaid', `A receber: ${formatCurrency(unpaid)}`);
-    }
-
-    function setMatStatusFilter(status) {
-      currentMatStatusFilter = status;
-      updateMatFilterButtonsUI();
-      renderMaternidade();
-    }
-
-    function updateMatFilterButtonsUI() {
-      document.querySelectorAll('.mat-status-btn').forEach((btn) => {
-        const isMatch = btn.getAttribute('data-mat-status') === currentMatStatusFilter;
-        btn.className = isMatch
-          ? 'mat-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-gold text-obsidian shadow'
-          : 'mat-status-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-obsidian text-gray-400 border border-neutral-800 hover:border-gold/40 hover:text-gray-200';
-      });
-    }
-
-    function renderMaternidade() {
-      updateMatStats();
-
-      const tbody = document.getElementById('matTableBody');
-      const emptyState = document.getElementById('matEmptyState');
-      const search = (document.getElementById('matSearchInput')?.value || '').toLowerCase().trim();
-      const contribFilter = document.getElementById('matContribFilter')?.value || 'ALL';
-      const finFilter = document.getElementById('matFinanceFilter')?.value || 'ALL';
-
-      const filtered = maternidadeRecords.filter((m) => {
-        const matchesSearch =
-          m.nome.toLowerCase().includes(search) ||
-          (m.cpf && m.cpf.toLowerCase().includes(search)) ||
-          (m.fone && m.fone.toLowerCase().includes(search)) ||
-          (m.protocolo && m.protocolo.toLowerCase().includes(search)) ||
-          (m.observacoes && m.observacoes.toLowerCase().includes(search));
-
-        const matchesContrib = contribFilter === 'ALL' || m.tipoContribuicao === contribFilter;
-        const matchesFin = finFilter === 'ALL' || m.statusFinanceiro === finFilter;
-        const matchesStatus = currentMatStatusFilter === 'ALL' || m.status === currentMatStatusFilter;
-
-        return matchesSearch && matchesContrib && matchesFin && matchesStatus;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      tbody.innerHTML = filtered
-        .map((m) => {
-          const isRevealed = !!revealedPasswords[m.id];
-          const waLinksHtml = renderWhatsAppPhones(
-            m.fone,
-            `Olá ${m.nome}, aqui é da Fonseca Consultoria Administrativa! Estamos entrando em contato sobre o seu processo de Salário-Maternidade.`
-          );
-          const matStatusStyle = getMaternidadeStatusStyle(m.status);
-          const financeStyle = getFinanceBadgeStyle(m.statusFinanceiro);
-
-          return `
-            <tr class="hover:bg-graphite/60 transition group">
-              <td class="py-3.5 px-3.5 align-top">
-                <div class="font-semibold text-white text-sm flex items-center gap-1.5">
-                  <span>${escapeHTML(m.nome)}</span>
-                  ${
-                    m.sexo
-                      ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-obsidian border border-neutral-700 text-gold">${escapeHTML(m.sexo)}</span>`
-                      : ''
-                  }
-                </div>
-                <div class="text-xs text-gray-400 font-mono mt-0.5">
-                  ${m.cpf ? escapeHTML(m.cpf) : '<span class="text-neutral-600 italic">CPF não informado</span>'}
-                </div>
-                ${
-                  m.observacoes
-                    ? `<p class="text-[11px] text-amber-200/90 bg-amber-950/30 border border-amber-800/40 rounded px-2 py-1 mt-1.5 max-w-[220px]">${escapeHTML(m.observacoes)}</p>`
-                    : ''
-                }
-              </td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">
-                ${
-                  m.senhaGov
-                    ? `<div class="inline-flex items-center gap-1.5 bg-obsidian border border-neutral-800 rounded-lg px-2 py-1 text-xs">
-                        <span class="font-mono text-gray-200">${isRevealed ? escapeHTML(m.senhaGov) : '••••••••'}</span>
-                        <button onclick="toggleRowPassword('${m.id}')" class="text-gray-400 hover:text-gold ml-1 cursor-pointer">
-                          <i class="fa-solid ${isRevealed ? 'fa-eye-slash' : 'fa-eye'}"></i>
-                        </button>
-                        <button onclick="copyText('${escapeAttr(m.senhaGov)}', 'Senha Gov.br copiada!')" class="text-gray-400 hover:text-gold ml-1 cursor-pointer">
-                          <i class="fa-regular fa-copy"></i>
-                        </button>
-                      </div>`
-                    : `<button onclick="openMatModal('${m.id}')" class="text-xs text-neutral-500 hover:text-gold underline decoration-dotted cursor-pointer">+ Senha</button>`
-                }
-              </td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">${waLinksHtml}</td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">
-                <span class="inline-block bg-obsidian border border-neutral-800 text-gold-light text-xs font-semibold px-2.5 py-1 rounded-lg">
-                  ${m.dataParto ? escapeHTML(m.dataParto) : 'A definir'}
-                </span>
-              </td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">
-                <select
-                  onchange="quickUpdateMatField('${m.id}', 'tipoContribuicao', this.value)"
-                  class="bg-obsidian border border-neutral-800 focus:border-gold rounded-lg px-2 py-1.5 text-xs text-gray-200 cursor-pointer focus:outline-none"
-                >
-                  <option value="Empregado(a)" ${m.tipoContribuicao === 'Empregado(a)' ? 'selected' : ''}>Empregado(a)</option>
-                  <option value="Contribuinte Individual" ${m.tipoContribuicao === 'Contribuinte Individual' ? 'selected' : ''}>Contribuinte Individual</option>
-                  <option value="Facultativo" ${m.tipoContribuicao === 'Facultativo' ? 'selected' : ''}>Facultativo</option>
-                  <option value="MEI" ${m.tipoContribuicao === 'MEI' ? 'selected' : ''}>MEI</option>
-                  <option value="CLT / Período da Graça" ${m.tipoContribuicao === 'CLT / Período da Graça' ? 'selected' : ''}>CLT / Período da Graça</option>
-                </select>
-              </td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">
-                <div class="flex flex-col gap-1 text-[11px]">
-                  <span class="px-2 py-0.5 rounded bg-obsidian border border-neutral-800 text-gray-300">
-                    INSS PG: <strong class="${m.inssPg === 'Sim' ? 'text-emerald-400' : 'text-gray-400'}">${m.inssPg || '—'}</strong>
-                  </span>
-                  <span class="px-2 py-0.5 rounded bg-obsidian border border-neutral-800 text-gray-300">
-                    Guia: <strong class="${m.guiaRecolhida === 'Sim' ? 'text-emerald-400' : 'text-gray-400'}">${m.guiaRecolhida || '—'}</strong>
-                  </span>
-                </div>
-              </td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">
-                <select
-                  onchange="quickUpdateMatField('${m.id}', 'status', this.value)"
-                  class="text-xs font-semibold rounded-lg px-2.5 py-1.5 border cursor-pointer focus:outline-none transition ${matStatusStyle}"
-                >
-                  <option value="Aguardando Registro de Nascimento" class="bg-charcoal text-amber-300" ${m.status === 'Aguardando Registro de Nascimento' ? 'selected' : ''}>Aguardando Registro de Nascimento</option>
-                  <option value="Em Análise" class="bg-charcoal text-sky-300" ${m.status === 'Em Análise' ? 'selected' : ''}>Em Análise</option>
-                  <option value="Exigência" class="bg-charcoal text-orange-300" ${m.status === 'Exigência' ? 'selected' : ''}>Exigência</option>
-                  <option value="Concedido/Aprovado" class="bg-charcoal text-emerald-300" ${m.status === 'Concedido/Aprovado' ? 'selected' : ''}>Concedido/Aprovado</option>
-                  <option value="Indeferido" class="bg-charcoal text-rose-300" ${m.status === 'Indeferido' ? 'selected' : ''}>Indeferido</option>
-                </select>
-              </td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">
-                <div class="flex flex-col gap-1">
-                  ${
-                    m.protocolo
-                      ? `<button onclick="copyText('${escapeAttr(m.protocolo)}', 'Protocolo copiado!')" title="Clique para copiar protocolo" class="inline-flex items-center gap-1.5 bg-obsidian border border-neutral-800 hover:border-gold rounded px-2 py-1 text-xs font-mono text-gold-light cursor-pointer">
-                          <span>${escapeHTML(m.protocolo)}</span>
-                          <i class="fa-regular fa-copy text-[10px]"></i>
-                        </button>`
-                      : '<span class="text-xs text-neutral-600">Sem protocolo</span>'
-                  }
-                  <span class="text-[11px] text-gray-400">
-                    Liberado: <strong class="${m.liberado === 'Sim' ? 'text-emerald-400' : 'text-gray-400'}">${m.liberado || '—'}</strong>
-                  </span>
-                </div>
-              </td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap">
-                <div class="flex flex-col gap-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-gray-200">${Number(m.valor) > 0 ? formatCurrency(m.valor) : 'R$ 0,00'}</span>
-                    <select
-                      onchange="quickUpdateFinance('maternidade', '${m.id}', this.value)"
-                      class="text-[11px] font-semibold rounded-lg px-2 py-1 border cursor-pointer focus:outline-none ${financeStyle}"
-                    >
-                      <option value="Pago" class="bg-charcoal text-emerald-300" ${m.statusFinanceiro === 'Pago' ? 'selected' : ''}>Pago</option>
-                      <option value="Parcial" class="bg-charcoal text-amber-300" ${m.statusFinanceiro === 'Parcial' ? 'selected' : ''}>Parcial</option>
-                      <option value="Pendente" class="bg-charcoal text-rose-300" ${m.statusFinanceiro === 'Pendente' ? 'selected' : ''}>Pendente</option>
-                      <option value="Isento" class="bg-charcoal text-gray-300" ${m.statusFinanceiro === 'Isento' ? 'selected' : ''}>Isento</option>
-                    </select>
-                  </div>
-                  ${renderInstallmentPills('maternidade', m)}
-                </div>
-              </td>
-
-              <td class="py-3.5 px-3.5 align-top whitespace-nowrap text-right">
-                <div class="inline-flex items-center gap-1.5">
-                  <button
-                    onclick="openMatModal('${m.id}')"
-                    title="Editar processo"
-                    class="p-2 rounded-lg bg-obsidian hover:bg-gold/20 text-gray-300 hover:text-gold border border-neutral-800 transition cursor-pointer"
-                  >
-                    <i class="fa-solid fa-pen-to-square text-xs"></i>
-                  </button>
-                  <button
-                    onclick="openDeleteModal('maternidade', '${m.id}')"
-                    title="Excluir processo"
-                    class="p-2 rounded-lg bg-obsidian hover:bg-red-950/70 text-gray-400 hover:text-red-400 border border-neutral-800 transition cursor-pointer"
-                  >
-                    <i class="fa-solid fa-trash-can text-xs"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    function getMaternidadeStatusStyle(status) {
-      switch (status) {
-        case 'Concedido/Aprovado':
-          return 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
-        case 'Em Análise':
-          return 'bg-sky-950/80 text-sky-300 border-sky-700/60';
-        case 'Exigência':
-          return 'bg-orange-950/80 text-orange-300 border-orange-700/60';
-        case 'Indeferido':
-          return 'bg-rose-950/80 text-rose-300 border-rose-700/60';
-        default:
-          return 'bg-amber-950/80 text-amber-300 border-amber-700/60';
-      }
-    }
-
-    function quickUpdateMatField(id, field, value) {
-      const idx = maternidadeRecords.findIndex((m) => m.id === id);
-      if (idx !== -1) {
-        maternidadeRecords[idx][field] = value;
-        saveAllToStorage();
-        renderMaternidade();
-        renderFinanceiro();
-        showToast('Processo atualizado!', 'success');
-      }
-    }
-
-    function toggleMatInstallmentsBox() {
-      const parcelas = Number(document.getElementById('matParcelas').value);
-      const p2Wrap = document.getElementById('matP2Wrap');
-      if (parcelas === 2) {
-        p2Wrap.classList.remove('hidden');
-      } else {
-        p2Wrap.classList.add('hidden');
-        document.getElementById('matP2').checked = false;
-      }
-      updateMatStatusFromChecks();
-    }
-
-    function updateMatStatusFromChecks() {
-      const parcelas = Number(document.getElementById('matParcelas').value);
-      const p1 = document.getElementById('matP1').checked;
-      const p2 = document.getElementById('matP2').checked;
-      const current = document.getElementById('matStatusFinanceiro').value;
-      if (current !== 'Isento') {
-        document.getElementById('matStatusFinanceiro').value = computeFinanceStatus(current, parcelas, p1, p2);
-      }
-    }
-
-    function syncMatModalStatusChange() {
-      const st = document.getElementById('matStatusFinanceiro').value;
-      const parcelas = Number(document.getElementById('matParcelas').value);
-      if (st === 'Pago') {
-        document.getElementById('matP1').checked = true;
-        if (parcelas === 2) document.getElementById('matP2').checked = true;
-      } else if (st === 'Parcial') {
-        document.getElementById('matParcelas').value = '2';
-        document.getElementById('matP2Wrap').classList.remove('hidden');
-        document.getElementById('matP1').checked = true;
-        document.getElementById('matP2').checked = false;
-      } else if (st === 'Pendente') {
-        document.getElementById('matP1').checked = false;
-        document.getElementById('matP2').checked = false;
-      }
-    }
-
-    function openMatModal(id = null) {
-      const modal = document.getElementById('matModal');
-      const form = document.getElementById('matForm');
-      form.reset();
-
-      if (id) {
-        const m = maternidadeRecords.find((item) => item.id === id);
-        if (!m) return;
-
-        document.getElementById('matModalTitle').textContent = 'Editar Processo — Salário-Maternidade';
-        document.getElementById('matId').value = m.id;
-        document.getElementById('matNome').value = m.nome || '';
-        document.getElementById('matCpf').value = m.cpf || '';
-        document.getElementById('matSenhaGov').value = m.senhaGov || '';
-        document.getElementById('matFone').value = m.fone || '';
-        document.getElementById('matDataParto').value = m.dataParto || '';
-        document.getElementById('matTipoContrib').value = m.tipoContribuicao || 'Facultativo';
-        document.getElementById('matInssPg').value = m.inssPg || '';
-        document.getElementById('matGuiaRecolhida').value = m.guiaRecolhida || '';
-        document.getElementById('matStatus').value = m.status || 'Aguardando Registro de Nascimento';
-        document.getElementById('matProtocolo').value = m.protocolo || '';
-        document.getElementById('matLiberado').value = m.liberado || '';
-        document.getElementById('matSexo').value = m.sexo || '';
-        document.getElementById('matValor').value = m.valor || '';
-        document.getElementById('matParcelas').value = String(m.parcelas || 2);
-        document.getElementById('matP1').checked = !!m.p1Paid;
-        document.getElementById('matP2').checked = !!m.p2Paid;
-        document.getElementById('matStatusFinanceiro').value = m.statusFinanceiro || 'Pendente';
-        document.getElementById('matObservacoes').value = m.observacoes || '';
-      } else {
-        document.getElementById('matModalTitle').textContent = 'Novo Processo — Salário-Maternidade';
-        document.getElementById('matId').value = '';
-        document.getElementById('matTipoContrib').value = 'Facultativo';
-        document.getElementById('matStatus').value = 'Aguardando Registro de Nascimento';
-        document.getElementById('matParcelas').value = '2';
-        document.getElementById('matP1').checked = false;
-        document.getElementById('matP2').checked = false;
-        document.getElementById('matStatusFinanceiro').value = 'Pendente';
-      }
-
-      toggleMatInstallmentsBox();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeMatModal() {
-      const modal = document.getElementById('matModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // ==================== FLUXO FINANCEIRO ====================
-    function getUnifiedFinancialEntries() {
-      const meiEntries = clients.map((c) => ({
-        module: 'MEI',
-        moduleKey: 'mei',
-        id: c.id,
-        nome: c.nome,
-        documento: c.cnpj || 'CNPJ não informado',
-        referencia: `Exercício ${c.anoRef || 'A definir'} • ${c.status}`,
-        valor: Number(c.valor) || 0,
-        parcelas: Number(c.parcelas) === 2 ? 2 : 1,
-        p1Paid: !!c.p1Paid,
-        p2Paid: !!c.p2Paid,
-        statusFinanceiro: c.statusFinanceiro || 'Pendente',
-        raw: c
-      }));
-
-      const matEntries = maternidadeRecords.map((m) => ({
-        module: 'MATERNIDADE',
-        moduleKey: 'maternidade',
-        id: m.id,
-        nome: m.nome,
-        documento: m.cpf || 'CPF não informado',
-        referencia: `${m.tipoContribuicao || ''} • ${m.status}`,
-        valor: Number(m.valor) || 0,
-        parcelas: Number(m.parcelas) === 2 ? 2 : 1,
-        p1Paid: !!m.p1Paid,
-        p2Paid: !!m.p2Paid,
-        statusFinanceiro: m.statusFinanceiro || 'Pendente',
-        raw: m
-      }));
-
-      return [...matEntries, ...meiEntries];
-    }
-
-    function renderFinanceiro() {
-      const allEntries = getUnifiedFinancialEntries();
-
-      let totalContratado = 0;
-      let totalRecebido = 0;
-      let totalAReceber = 0;
-      let countComValor = 0;
-      let parcelasPagasCount = 0;
-      let parcelasPendentesCount = 0;
-
-      allEntries.forEach((entry) => {
-        if (entry.statusFinanceiro !== 'Isento' && entry.valor > 0) {
-          countComValor++;
-          const bd = getRecordFinancialBreakdown(entry.raw);
-          totalContratado += bd.total;
-          totalRecebido += bd.paid;
-          totalAReceber += bd.pending;
-
-          if (entry.parcelas === 2) {
-            if (entry.p1Paid) parcelasPagasCount++;
-            else parcelasPendentesCount++;
-            if (entry.p2Paid) parcelasPagasCount++;
-            else parcelasPendentesCount++;
-          } else {
-            if (entry.p1Paid || entry.statusFinanceiro === 'Pago') parcelasPagasCount++;
-            else parcelasPendentesCount++;
-          }
-        }
-      });
-
-      const pct = totalContratado > 0 ? Math.round((totalRecebido / totalContratado) * 100) : 0;
-
-      setTextIfExists('finStatTotalContratado', formatCurrency(totalContratado));
-      setTextIfExists('finStatCountTotal', `${countComValor} atendimentos com honorários`);
-      setTextIfExists('finStatRecebido', formatCurrency(totalRecebido));
-      setTextIfExists('finStatParcelasPagas', `${parcelasPagasCount} parcela(s)/quitação(ões) paga(s)`);
-      setTextIfExists('finStatAReceber', formatCurrency(totalAReceber));
-      setTextIfExists('finStatParcelasPendentes', `${parcelasPendentesCount} parcela(s) em aberto`);
-      setTextIfExists('finStatPercent', `${pct}%`);
-
-      const search = (document.getElementById('finSearchInput')?.value || '').toLowerCase().trim();
-      const serviceFilter = document.getElementById('finServiceFilter')?.value || 'ALL';
-      const statusFilter = document.getElementById('finStatusFilter')?.value || 'ALL';
-
-      const filtered = allEntries.filter((e) => {
-        const matchesSearch =
-          e.nome.toLowerCase().includes(search) ||
-          e.documento.toLowerCase().includes(search) ||
-          e.referencia.toLowerCase().includes(search);
-        const matchesService = serviceFilter === 'ALL' || e.module === serviceFilter;
-        const matchesStatus = statusFilter === 'ALL' || e.statusFinanceiro === statusFilter;
-        return matchesSearch && matchesService && matchesStatus;
-      });
-
-      const tbody = document.getElementById('finTableBody');
-      const emptyState = document.getElementById('finEmptyState');
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      tbody.innerHTML = filtered
-        .map((e) => {
-          const bd = getRecordFinancialBreakdown(e.raw);
-          const financeStyle = getFinanceBadgeStyle(e.statusFinanceiro);
-          const serviceBadge =
-            e.module === 'MEI'
-              ? '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gold/15 text-gold border border-gold/30">MEI / SIMEI</span>'
-              : '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-950/80 text-sky-300 border border-sky-700/50">Salário-Maternidade</span>';
-
-          const halfVal = e.valor / 2;
-
-          const parcelControls =
-            e.statusFinanceiro === 'Isento'
-              ? '<span class="text-xs text-gray-500">Isento de cobrança</span>'
-              : e.parcelas === 2
-              ? `<div class="flex flex-wrap items-center gap-2">
-                  <button
-                    onclick="toggleInstallment('${e.moduleKey}', '${e.id}', 1)"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
-                      e.p1Paid
-                        ? 'bg-emerald-950/90 text-emerald-300 border-emerald-600'
-                        : 'bg-obsidian text-gray-300 border-neutral-700 hover:border-gold'
-                    }"
-                  >
-                    <i class="fa-solid ${e.p1Paid ? 'fa-square-check text-emerald-400' : 'fa-square text-neutral-600'}"></i>
-                    <span>1ª Parc. (${formatCurrency(halfVal)})</span>
-                  </button>
-                  <button
-                    onclick="toggleInstallment('${e.moduleKey}', '${e.id}', 2)"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
-                      e.p2Paid
-                        ? 'bg-emerald-950/90 text-emerald-300 border-emerald-600'
-                        : 'bg-obsidian text-gray-300 border-neutral-700 hover:border-gold'
-                    }"
-                  >
-                    <i class="fa-solid ${e.p2Paid ? 'fa-square-check text-emerald-400' : 'fa-square text-neutral-600'}"></i>
-                    <span>2ª Parc. (${formatCurrency(halfVal)})</span>
-                  </button>
-                </div>`
-              : `<button
-                  onclick="quickUpdateFinance('${e.moduleKey}', '${e.id}', '${e.statusFinanceiro === 'Pago' ? 'Pendente' : 'Pago'}')"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
-                    e.statusFinanceiro === 'Pago'
-                      ? 'bg-emerald-950/90 text-emerald-300 border-emerald-600'
-                      : 'bg-obsidian text-gray-300 border-neutral-700 hover:border-gold'
-                  }"
-                >
-                  <i class="fa-solid ${e.statusFinanceiro === 'Pago' ? 'fa-square-check text-emerald-400' : 'fa-square text-neutral-600'}"></i>
-                  <span>Parcela Única (${formatCurrency(e.valor)})</span>
-                </button>`;
-
-          return `
-            <tr class="hover:bg-graphite/60 transition">
-              <td class="py-3.5 px-4 align-top whitespace-nowrap">${serviceBadge}</td>
-              <td class="py-3.5 px-4 align-top">
-                <div class="font-semibold text-white text-sm">${escapeHTML(e.nome)}</div>
-                <div class="text-xs text-gray-400 font-mono">${escapeHTML(e.documento)}</div>
-              </td>
-              <td class="py-3.5 px-4 align-top text-xs text-gray-300">${escapeHTML(e.referencia)}</td>
-              <td class="py-3.5 px-4 align-top whitespace-nowrap font-bold text-white">
-                ${formatCurrency(e.valor)}
-              </td>
-              <td class="py-3.5 px-4 align-top whitespace-nowrap">${parcelControls}</td>
-              <td class="py-3.5 px-4 align-top whitespace-nowrap text-xs">
-                <div class="text-emerald-400 font-semibold">Pago: ${formatCurrency(bd.paid)}</div>
-                <div class="text-amber-400">Falta: ${formatCurrency(bd.pending)}</div>
-              </td>
-              <td class="py-3.5 px-4 align-top whitespace-nowrap">
-                <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-lg border ${financeStyle}">
-                  ${escapeHTML(e.statusFinanceiro)}
-                </span>
-              </td>
-              <td class="py-3.5 px-4 align-top whitespace-nowrap text-right">
-                <button
-                  onclick="${e.moduleKey === 'mei' ? `openClientModal('${e.id}')` : `openMatModal('${e.id}')`}"
-                  title="Abrir ficha e editar valores"
-                  class="p-2 rounded-lg bg-obsidian hover:bg-gold/20 text-gold border border-neutral-800 transition cursor-pointer"
-                >
-                  <i class="fa-solid fa-pen-to-square text-xs"></i>
-                </button>
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    // ==================== EXCLUSÃO E EXPORTAÇÃO ====================
-    function openDeleteModal(moduleName, id) {
-      const list = moduleName === 'mei' ? clients : maternidadeRecords;
-      const item = list.find((rec) => rec.id === id);
-      if (!item) return;
-
-      deleteContext = { module: moduleName, id };
-      document.getElementById('deleteClientName').textContent = item.nome;
-      document.getElementById('deleteClientYear').textContent =
-        moduleName === 'mei'
-          ? `MEI • ${item.anoRef && item.anoRef !== '-' ? 'Ano ' + item.anoRef : 'Sem ano'}`
-          : 'Salário-Maternidade';
-
-      const modal = document.getElementById('deleteModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeDeleteModal() {
-      deleteContext = null;
-      const modal = document.getElementById('deleteModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openFirebaseGuideModal() {
-      const modal = document.getElementById('firebaseModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeFirebaseGuideModal() {
-      const modal = document.getElementById('firebaseModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function downloadCSVFile(headers, rows, filename) {
-      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.setAttribute('href', url);
-      link.setAttribute('download', filename);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
-
-    function exportCSV() {
-      const scoped = clients.filter((c) => matchesYear(c, selectedYearFilter));
-      const headers = ['NOME', 'CNPJ', 'SENHA GOV', 'FONE', 'ANO REF', 'STATUS', 'VALOR', 'PARCELAS', 'STATUS FINANCEIRO', 'OBSERVACOES'];
-      const rows = scoped.map((c) => [
-        `"${(c.nome || '').replace(/"/g, '""')}"`,
-        `"${(c.cnpj || '').replace(/"/g, '""')}"`,
-        `"${(c.senhaGov || '').replace(/"/g, '""')}"`,
-        `"${(c.fone || '').replace(/"/g, '""')}"`,
-        `"${(c.anoRef || '').replace(/"/g, '""')}"`,
-        `"${(c.status || '').replace(/"/g, '""')}"`,
-        `"${Number(c.valor || 0).toFixed(2).replace('.', ',')}"`,
-        `"${c.parcelas || 1}x"`,
-        `"${(c.statusFinanceiro || '').replace(/"/g, '""')}"`,
-        `"${(c.observacoes || '').replace(/"/g, '""')}"`
-      ]);
-      const yearLabel = selectedYearFilter === 'ALL' ? 'Todos_Anos' : selectedYearFilter;
-      downloadCSVFile(headers, rows, `Fonseca_Consultoria_MEI_${yearLabel}.csv`);
-      showToast('Planilha MEI exportada!', 'success');
-    }
-
-    function exportMaternidadeCSV() {
-      const headers = ['NOME', 'CPF', 'SENHA GOV', 'FONE', 'DATA PREVISTA/PARTO', 'TIPO CONTRIBUICAO', 'INSS PG', 'GUIA RECOLHIDA', 'STATUS PROCESSO', 'PROTOCOLO', 'LIBERADO', 'SEXO', 'VALOR', 'FINANCEIRO'];
-      const rows = maternidadeRecords.map((m) => [
-        `"${(m.nome || '').replace(/"/g, '""')}"`,
-        `"${(m.cpf || '').replace(/"/g, '""')}"`,
-        `"${(m.senhaGov || '').replace(/"/g, '""')}"`,
-        `"${(m.fone || '').replace(/"/g, '""')}"`,
-        `"${(m.dataParto || '').replace(/"/g, '""')}"`,
-        `"${(m.tipoContribuicao || '').replace(/"/g, '""')}"`,
-        `"${(m.inssPg || '').replace(/"/g, '""')}"`,
-        `"${(m.guiaRecolhida || '').replace(/"/g, '""')}"`,
-        `"${(m.status || '').replace(/"/g, '""')}"`,
-        `"${(m.protocolo || '').replace(/"/g, '""')}"`,
-        `"${(m.liberado || '').replace(/"/g, '""')}"`,
-        `"${(m.sexo || '').replace(/"/g, '""')}"`,
-        `"${Number(m.valor || 0).toFixed(2).replace('.', ',')}"`,
-        `"${(m.statusFinanceiro || '').replace(/"/g, '""')}"`
-      ]);
-      downloadCSVFile(headers, rows, 'Fonseca_Consultoria_Salario_Maternidade.csv');
-      showToast('Planilha Salário-Maternidade exportada!', 'success');
-    }
-
-    function exportFinanceiroCSV() {
-      const entries = getUnifiedFinancialEntries();
-      const headers = ['SERVICO', 'CLIENTE', 'DOCUMENTO', 'REFERENCIA', 'VALOR TOTAL', 'RECEBIDO', 'A RECEBER', 'SITUACAO'];
-      const rows = entries.map((e) => {
-        const bd = getRecordFinancialBreakdown(e.raw);
-        return [
-          `"${e.module}"`,
-          `"${(e.nome || '').replace(/"/g, '""')}"`,
-          `"${(e.documento || '').replace(/"/g, '""')}"`,
-          `"${(e.referencia || '').replace(/"/g, '""')}"`,
-          `"${bd.total.toFixed(2).replace('.', ',')}"`,
-          `"${bd.paid.toFixed(2).replace('.', ',')}"`,
-          `"${bd.pending.toFixed(2).replace('.', ',')}"`,
-          `"${e.statusFinanceiro}"`
-        ];
-      });
-      downloadCSVFile(headers, rows, 'Fonseca_Consultoria_Fluxo_Financeiro.csv');
-      showToast('Relatório Financeiro exportado!', 'success');
-    }
-
-    function exportBackupJSON() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        availableYears,
-        clients,
-        maternidadeRecords
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      const stamp = new Date().toISOString().slice(0, 10);
-      link.setAttribute('href', url);
-      link.setAttribute('download', `Fonseca_Consultoria_Backup_${stamp}.json`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON completo baixado!', 'success');
-    }
-
-    function renderWhatsAppPhones(foneStr, messageText) {
-      if (!foneStr) return '<span class="text-xs text-neutral-600">-</span>';
-      const parts = String(foneStr).split('/').map((s) => s.trim()).filter(Boolean);
-      const encodedMsg = encodeURIComponent(messageText);
-
-      return `<div class="flex flex-col gap-1">
-        ${parts
-          .map((phone) => {
-            const digits = phone.replace(/\D/g, '');
-            const waNumber = digits.length >= 10 ? `55${digits}` : '';
-            return `<div class="flex items-center gap-1.5">
-              <span class="text-xs text-gray-300">${escapeHTML(phone)}</span>
-              ${
-                waNumber
-                  ? `<a href="https://wa.me/${waNumber}?text=${encodedMsg}" target="_blank" rel="noopener noreferrer" title="Chamar ${escapeAttr(phone)} no WhatsApp" class="w-6 h-6 rounded-md bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-white flex items-center justify-center transition">
-                      <i class="fa-brands fa-whatsapp text-xs"></i>
-                    </a>`
-                  : ''
-              }
-            </div>`;
-          })
-          .join('')}
-      </div>`;
-    }
-
-    function maskCNPJ(input) {
-      let v = input.value.replace(/\D/g, '').slice(0, 14);
-      v = v.replace(/^(\d{2})(\d)/, '$1.$2');
-      v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
-      v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
-      v = v.replace(/(\d{4})(\d)/, '$1-$2');
-      input.value = v;
-    }
-
-    function maskCPF(input) {
-      let v = input.value.replace(/\D/g, '').slice(0, 11);
-      v = v.replace(/(\d{3})(\d)/, '$1.$2');
-      v = v.replace(/(\d{3})(\d)/, '$1.$2');
-      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-      input.value = v;
-    }
-
-    function formatCurrency(val) {
-      return Number(val || 0).toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-      });
-    }
-
-    function copyText(text, successMsg) {
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast(successMsg || 'Copiado!', 'success');
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeAttr(str) {
-      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const colors =
-        type === 'success'
-          ? 'bg-charcoal border-gold text-white'
-          : 'bg-charcoal border-neutral-600 text-gray-200';
-      const icon =
-        type === 'success'
-          ? '<i class="fa-solid fa-circle-check text-gold"></i>'
-          : '<i class="fa-solid fa-circle-info text-gold"></i>';
-
-      toast.className = `pointer-events-auto border ${colors} px-4 py-3 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2.5 fade-in`;
-      toast.innerHTML = `${icon}<span>${escapeHTML(message)}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.3s ease';
-        setTimeout(() => toast.remove(), 300);
-      }, 3000);
-    }
-  </script>
-</body>
-</html>
